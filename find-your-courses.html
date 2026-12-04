@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Compass – find your path</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Course Compass – find the PoliMi courses for the skills you want to grow. A student prototype for PoliMi's EDU Playlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#FFFFFF}
+a{color:#022D56}a:hover{color:#6098C8}
+.brandbar nav a:hover{color:#BFD3EA !important}
+button,textarea{font:inherit}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #6098C8;outline-offset:3px}
+@media (max-width: 640px){
+.tr-head{padding:20px 12px 0 !important;gap:6px !important}
+.tr-head > a{width:32px !important}
+.tr-col{width:30px !important}
+.tr-wrap{height:28px !important}
+.tr-node{width:26px !important;height:26px !important;font-size:12px !important;border-width:2px !important;box-shadow:none !important}
+.tr-lab{display:none !important}
+.tr-line{margin:13px -4px 0 !important;min-width:4px !important}
+.tr-goal{width:48px !important;margin-top:-6px !important}
+.tr-gspan,.tr-gsvg{width:40px !important;height:40px !important}
+.brandbar{padding:12px 16px !important}
+.dgrid{grid-template-columns:minmax(0,1fr) auto !important;gap:4px 10px !important}
+.dlab{grid-column:1 / -1;margin-top:8px}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="position: relative; min-height: 100vh; background: #FFFFFF; color: #022D56; display: flex; flex-direction: column">
+
+  <div style="position: relative; background: #022D56">
+    <div class="brandbar" style="max-width: 1280px; margin: 0 auto; padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between">
+      <a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF">
+        <svg width="40" height="40" viewBox="0 0 54 54" aria-hidden="true" style="display: block; flex-shrink: 0"><circle cx="27" cy="27" r="25" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="1.6 2.4"></circle><circle cx="27" cy="27" r="19" fill="none" stroke="#FFFFFF" stroke-width="1.2"></circle><g transform="rotate(38 27 27)"><polygon points="27,12 30.5,27 23.5,27" fill="#C8102E"></polygon><polygon points="27,42 30.5,27 23.5,27" fill="#FFFFFF"></polygon></g><circle cx="27" cy="27" r="2" fill="#022D56" stroke="#FFFFFF" stroke-width="1"></circle></svg>
+        <span style="display: flex; flex-direction: column; line-height: 1.1"><span style="font-size: 14px; font-weight: 500; letter-spacing: 0.3px; color: #BFD3EA">EDU PLAYLIST</span><span style="font-size: 16px; font-weight: 800; letter-spacing: 0.3px">COURSE COMPASS</span></span>
+      </a>
+      <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; font-size: 16px; font-weight: 500"><a href="find-your-courses.html" aria-current="page" style="text-decoration: none; padding: 8px 0; border-bottom: 2px solid #6FA8F5; font-weight: 700; color: #FFFFFF">{{t.navFind}}</a><a href="how-it-works.html" style="text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; color: #FFFFFF">{{t.navHow}}</a></nav>
+      <div role="group" aria-label="Language" style="display: flex; gap: 10px"><button type="button" onClick="{{setIt}}" aria-pressed="{{t.isIt}}" style="{{t.itStyle}}">IT</button><button type="button" onClick="{{setEn}}" aria-pressed="{{t.isEn}}" style="{{t.enStyle}}">EN</button></div>
+    </div>
+  </div>
+
+  <header class="tr-head" style="position: relative; max-width: 960px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 0; display: flex; align-items: flex-start; gap: 16px">
+    <a href="index.html" aria-label="{{t.leave}}" style="flex-shrink: 0; width: 44px; height: 46px; display: flex; align-items: center; justify-content: center; color: #8A96A6; text-decoration: none; font-size: 26px; font-weight: 700">&#10005;</a>
+      <nav aria-label="{{t.trailAria}}" style="flex-grow: 1; display: flex; align-items: flex-start">
+        <sc-for list="{{trail}}" as="t" hint-placeholder-count="5">
+          <div class="tr-col" style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 78px">
+            <div class="tr-wrap" style="height: 46px; display: flex; align-items: center"><span class="tr-node" style="{{t.nodeStyle}}">{{t.num}}</span></div>
+            <span class="tr-lab" style="{{t.labelStyle}}">{{t.label}}</span>
+          </div>
+          <div class="tr-line" style="{{t.lineStyle}}"></div>
+        </sc-for>
+        <div class="tr-goal" style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; margin-top: -9px">
+          <span class="tr-gspan" role="img" aria-label="{{goalAria}}" style="{{goalStyle}}"><svg class="tr-gsvg" width="64" height="64" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.4" fill="{{goalFace}}" stroke="{{goalInk}}" stroke-width="1.6"></circle><circle cx="20" cy="20" r="12.6" fill="none" stroke="{{goalSoft}}" stroke-width="0.6"></circle><g font-family="Manrope, sans-serif" font-size="4.2" font-weight="800" text-anchor="middle"><text x="20" y="7.9" fill="{{goalNorth}}">N</text><text x="20" y="35.6" fill="{{goalInk}}">S</text><text x="34.4" y="21.5" fill="{{goalInk}}">E</text><text x="5.6" y="21.5" fill="{{goalInk}}">W</text></g><g style="{{needleStyle}}"><polygon points="20,10.4 22.8,20 17.2,20" fill="{{goalNeedle}}"></polygon><polygon points="20,29.6 22.8,20 17.2,20" fill="{{goalInk}}"></polygon></g><circle cx="20" cy="20" r="1.6" fill="{{goalFace}}" stroke="{{goalInk}}" stroke-width="0.8"></circle></svg></span>
+          <span class="tr-lab" style="{{goalLabel}}">{{goalText}}</span>
+        </div>
+      </nav>
+  </header>
+
+  <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+    <main style="position: relative; flex-grow: 1; width: 100%; max-width: 800px; box-sizing: border-box; margin: 0 auto; padding: 40px 24px 56px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px">
+        
+        <div style="flex: 1 1 320px; min-width: 0"><span style="font-family: Manrope, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #2B44DA">{{t.qOf}}</span>
+          <h1 style="margin: 4px 0 6px; font-family: Manrope, sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.12; color: #022D56">{{q.title}}</h1>
+          <p style="margin: 0; font-size: 16px; font-weight: 500; color: #5B6B80">{{q.hint}}</p></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px">
+        <sc-for list="{{q.options}}" as="o" hint-placeholder-count="4">
+          <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">
+            <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-family: Manrope, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.25">{{o.label}}</span>
+              <span style="font-size: 13px; font-weight: 600; color: #5B6B80">{{o.desc}}</span>
+            </span>
+            <span aria-hidden="true" style="{{o.keyStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" style="{{o.tickStyle}}"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          </button>
+        </sc-for>
+      </div>
+    </main>
+
+    <div style="{{barStyle}}">
+      <div style="max-width: 960px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+        <div style="display: flex; align-items: center; gap: 18px">
+          <sc-if value="{{notFirst}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{back}}" style="min-height: 50px; padding: 0 24px; border-radius: 999px; border: 1.5px solid #022D56; background: #FFFFFF; color: #022D56; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 700; cursor: pointer">{{t.back}}</button></sc-if>
+          <span style="{{feedbackStyle}}">{{status}}</span>
+        </div>
+        <button type="button" onClick="{{next}}" disabled="{{cannotNext}}" style="{{nextStyle}}">{{nextLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <main style="position: relative; width: 100%; max-width: 1000px; box-sizing: border-box; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 34px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px">
+        
+        <div style="flex: 1 1 320px; min-width: 0"><h1 style="margin: 0 0 6px; font-family: Manrope, sans-serif; font-size: 48px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; color: #022D56">{{t.your}} <span style="background: linear-gradient(90deg, #2B44DA 0%, #6FA8F5 100%); -webkit-background-clip: text; background-clip: text; color: transparent">{{t.courses}}</span></h1>
+          <p style="margin: 0 0 8px; font-size: 16px; font-weight: 500; color: #5B6B80">{{t.matchLine}}</p>
+          <p style="margin: 0; font-size: 14px; font-weight: 600; color: #022D56">{{summary}}</p></div>
+      </div>
+
+      <section style="display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center; justify-content: center; border-radius: 10px; padding: 28px; background: #0E2A57; color: #FFFFFF">
+        <div style="position: relative; width: 300px; height: 250px; flex-shrink: 0">
+          <span style="position: absolute; top: 0; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #BFD3EA">{{dir.n}}</span>
+          <span style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #BFD3EA">{{dir.s}}</span>
+          <span style="position: absolute; top: 112px; left: 0; width: 76px; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: 0; text-transform: uppercase; color: #BFD3EA; overflow-wrap: anywhere">{{dir.w}}</span>
+          <span style="position: absolute; top: 112px; right: 0; width: 76px; text-align: right; font-size: 10px; font-weight: 800; letter-spacing: 0; text-transform: uppercase; color: #BFD3EA; overflow-wrap: anywhere">{{dir.e}}</span>
+          <svg role="img" aria-label="{{dir.aria}}" viewBox="0 0 40 40" style="position: absolute; left: 76px; top: 37px; width: 148px; height: 148px"><circle cx="20" cy="20" r="18.6" fill="#FFFFFF" stroke="#6FA8F5" stroke-width="0.8"></circle><circle cx="20" cy="20" r="12.4" fill="none" stroke="#C3CEDB" stroke-width="0.35"></circle><g font-family="Manrope, sans-serif" font-size="3.4" font-weight="800" text-anchor="middle"><text x="20" y="6.6" fill="#C8102E">N</text><text x="20" y="36.0" fill="#022D56">S</text><text x="35.0" y="21.2" fill="#022D56">E</text><text x="5.0" y="21.2" fill="#022D56">W</text></g><g style="{{dir.needle}}"><polygon points="20,8.6 22.4,20 17.6,20" fill="#C8102E"></polygon><polygon points="20,31.4 22.4,20 17.6,20" fill="#022D56"></polygon></g><circle cx="20" cy="20" r="1.5" fill="#FFFFFF" stroke="#022D56" stroke-width="0.7"></circle></svg>
+        </div>
+        <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; font-weight: 700; color: #7FB2F0">{{t.yourDir}}</span>
+          <h2 style="margin: 0; font-family: Manrope, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.1; color: #FFFFFF">{{dir.name}}</h2>
+          <p style="margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF">{{dir.phrase}}</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #BFD3EA">{{t.dirHelp}}</p>
+        </div>
+      </section>
+
+      <section aria-label="{{t.routeAria}}" style="position: relative; padding-left: 64px; display: flex; flex-direction: column; gap: 40px">
+        <span aria-hidden="true" style="position: absolute; left: 22px; top: 24px; bottom: 24px; border-left: 3px dashed #B8C6D6"></span>
+        <div style="position: relative; min-height: 42px; display: flex; align-items: center">
+          <span aria-hidden="true" style="position: absolute; left: -61px; top: 0; width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Manrope, sans-serif; font-size: 17px; font-weight: 800; background: #FFFFFF; border: 2px solid #022D56;"><svg width="26" height="26" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#022D56" stroke-width="3"></circle><polygon points="20,7 24,20 16,20" fill="#C8102E"></polygon><polygon points="20,33 24,20 16,20" fill="#022D56"></polygon></svg></span>
+          <span style="font-family: Manrope, sans-serif; font-size: 18px; font-weight: 800; color: #022D56">{{t.startStop}}</span>
+        </div>
+        <sc-for list="{{stages}}" as="st" hint-placeholder-count="2">
+          <section style="position: relative; display: flex; flex-direction: column; gap: 14px">
+            <span aria-hidden="true" style="position: absolute; left: -61px; top: 0; width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Manrope, sans-serif; font-size: 17px; font-weight: 800; background: #022D56; color: #FFFFFF;">{{st.num}}</span>
+            <h2 style="margin: 0; min-height: 42px; display: flex; align-items: center; font-family: Manrope, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #022D56">{{st.title}}</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px">
+              <sc-for list="{{st.courses}}" as="c" hint-placeholder-count="3">
+                  <div style="height: 280px; perspective: 1200px">
+                    <div style="{{c.inner}}">
+                      <button type="button" onClick="{{c.flip}}" aria-label="{{t.showSummary}} {{c.t}}" style="position: absolute; inset: 0; box-sizing: border-box; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; text-align: left; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #DCE6F2; color: #022D56; cursor: pointer">
+                        <span style="background: #0E2A57; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 4px; min-height: 112px; box-sizing: border-box; width: 100%">
+                          <span style="display: flex; justify-content: space-between; gap: 10px; align-items: center"><span style="font-size: 15px; font-weight: 700; color: #7FB2F0">{{c.fmt}}</span><span style="flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: #FFFFFF; color: #022D56; font-size: 13px; font-weight: 800">{{c.pct}}</span></span>
+                          <span style="font-family: Manrope, sans-serif; font-size: 21px; font-weight: 800; line-height: 1.2; color: #FFFFFF">{{c.t}}</span>
+                        </span>
+                        <span style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 16px 22px 18px; box-sizing: border-box; width: 100%">
+                          <span style="font-size: 15px; font-weight: 600; color: #022D56">{{t.forLabel}} {{c.match}}</span>
+                          <span style="width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#022D56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                        </span>
+                      </button>
+                      <div style="position: absolute; inset: 0; box-sizing: border-box; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: rotateY(180deg); display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 10px; border: 1.5px solid #0E2A57; background: #FFFFFF; color: #022D56">
+                        <span style="font-family: Manrope, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.25">{{c.t}}</span>
+                        <span style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #5B6B80"><span style="display: flex; gap: 8px; align-items: center"><span style="{{t.tagFact}}">{{t.fact}}</span>{{c.factLine}}</span><span style="display: flex; gap: 8px; align-items: center"><span style="{{t.tagEst}}">{{t.est}}</span>{{c.estLine}}</span></span>
+                        <span style="font-size: 14px; line-height: 1.4; color: #1A2533"><strong>{{t.why}}</strong> {{c.why}}</span>
+                        <span style="margin-top: auto; display: flex; gap: 10px">
+                          <button type="button" onClick="{{c.flip}}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #022D56; background: #FFFFFF; color: #022D56; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer">{{t.flipBack}}</button>
+                          <button type="button" onClick="{{c.open}}" style="flex-grow: 1; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #2B44DA; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer">{{t.moreInfo}}</button>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <sc-if value="{{hasExplorer}}" hint-placeholder-val="{{ false }}">
+          <section style="position: relative; display: flex; flex-direction: column; gap: 10px">
+            <span aria-hidden="true" style="position: absolute; left: -61px; top: 0; width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Manrope, sans-serif; font-size: 17px; font-weight: 800; background: #FFFFFF; color: #2B44DA; border: 2px dashed #2B44DA;">?</span>
+            <div style="min-height: 42px; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+              <span style="font-size: 14px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #2B44DA">{{t.detour}}</span>
+              <h2 style="margin: 0; font-family: Manrope, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #022D56">{{t.explorer}}</h2>
+            </div>
+            <p style="margin: 0; font-size: 15px; color: #5B6B80; max-width: 620px">{{t.explorerSub}}</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px">
+              <sc-for list="{{explorer}}" as="c" hint-placeholder-count="1">
+                  <div style="height: 280px; perspective: 1200px">
+                    <div style="{{c.inner}}">
+                      <button type="button" onClick="{{c.flip}}" aria-label="{{t.showSummary}} {{c.t}}" style="position: absolute; inset: 0; box-sizing: border-box; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; text-align: left; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #DCE6F2; color: #022D56; cursor: pointer">
+                        <span style="background: #0E2A57; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 4px; min-height: 112px; box-sizing: border-box; width: 100%">
+                          <span style="display: flex; justify-content: space-between; gap: 10px; align-items: center"><span style="font-size: 15px; font-weight: 700; color: #7FB2F0">{{c.fmt}}</span><span style="flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: #FFFFFF; color: #022D56; font-size: 13px; font-weight: 800">{{c.pct}}</span></span>
+                          <span style="font-family: Manrope, sans-serif; font-size: 21px; font-weight: 800; line-height: 1.2; color: #FFFFFF">{{c.t}}</span>
+                        </span>
+                        <span style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 16px 22px 18px; box-sizing: border-box; width: 100%">
+                          <span style="font-size: 15px; font-weight: 600; color: #022D56">{{t.forLabel}} {{c.match}}</span>
+                          <span style="width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#022D56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                        </span>
+                      </button>
+                      <div style="position: absolute; inset: 0; box-sizing: border-box; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: rotateY(180deg); display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 10px; border: 1.5px solid #0E2A57; background: #FFFFFF; color: #022D56">
+                        <span style="font-family: Manrope, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.25">{{c.t}}</span>
+                        <span style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #5B6B80"><span style="display: flex; gap: 8px; align-items: center"><span style="{{t.tagFact}}">{{t.fact}}</span>{{c.factLine}}</span><span style="display: flex; gap: 8px; align-items: center"><span style="{{t.tagEst}}">{{t.est}}</span>{{c.estLine}}</span></span>
+                        <span style="font-size: 14px; line-height: 1.4; color: #1A2533"><strong>{{t.why}}</strong> {{c.why}}</span>
+                        <span style="margin-top: auto; display: flex; gap: 10px">
+                          <button type="button" onClick="{{c.flip}}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #022D56; background: #FFFFFF; color: #022D56; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer">{{t.flipBack}}</button>
+                          <button type="button" onClick="{{c.open}}" style="flex-grow: 1; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #2B44DA; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer">{{t.moreInfo}}</button>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-if>
+        <div style="position: relative; min-height: 42px; display: flex; align-items: center">
+          <span aria-hidden="true" style="position: absolute; left: -61px; top: 0; width: 42px; height: 42px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Manrope, sans-serif; font-size: 17px; font-weight: 800; background: #022D56; border: 2px solid #022D56;"><svg width="26" height="26" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#FFFFFF" stroke-width="3"></circle><polygon points="20,7 24,20 16,20" fill="#FF8A8A"></polygon><polygon points="20,33 24,20 16,20" fill="#FFFFFF"></polygon></svg></span>
+          <span style="font-family: Manrope, sans-serif; font-size: 18px; font-weight: 800; color: #022D56">{{t.goalStop}}</span>
+        </div>
+      </section>
+
+      <sc-if value="{{hasNear}}" hint-placeholder-val="{{ false }}">
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-family: Manrope, sans-serif; font-size: 24px; font-weight: 800; color: #022D56">{{t.almost}}</h2>
+          <sc-for list="{{near}}" as="c" hint-placeholder-count="1">
+            <p style="margin: 0; font-size: 15px; border: 1.5px dashed #B8C6D6; border-radius: 10px; padding: 14px 18px"><strong>{{c.t}}</strong> – {{c.why}}</p>
+          </sc-for>
+        </section>
+      </sc-if>
+
+      <section style="display: flex; flex-direction: column; gap: 22px; border-radius: 10px; padding: 32px 28px; background: #EBEDF0">
+        <h2 style="margin: 0; font-family: Manrope, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #022D56">{{t.whatNext}}</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: stretch">
+
+          <div style="display: flex; flex-direction: column; border-radius: 10px; overflow: hidden">
+            <div style="background: #0E2A57; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 15px; font-weight: 700; color: #7FB2F0">{{t.routeLabel}}</span>
+              <span style="font-family: Manrope, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.2; color: #FFFFFF">{{t.routeTitle}}</span>
+            </div>
+            <div style="flex-grow: 1; background: #DCE6F2; padding: 20px 24px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px">
+              <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #022D56">{{t.routeSub}}</p>
+              <button type="button" onClick="{{restart}}" style="align-self: flex-start; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 0; background: #2B44DA; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">{{t.toFirst}}</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; border-radius: 10px; overflow: hidden">
+            <div style="background: #0E2A57; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 15px; font-weight: 700; color: #7FB2F0">{{t.save}}</span>
+              <span style="font-family: Manrope, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.2; color: #FFFFFF">{{t.keep}}</span>
+            </div>
+            <div style="flex-grow: 1; background: #DCE6F2; padding: 20px 24px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px">
+              <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #022D56">{{t.keepSub}}</p>
+              <sc-if value="{{copyFailed}}" hint-placeholder-val="{{ false }}">
+                <div aria-label="{{t.keep}}" style="box-sizing: border-box; max-height: 180px; overflow: auto; padding: 12px 14px; border-radius: 8px; background: #FFFFFF; color: #1A2533; font-size: 13px; line-height: 1.5; white-space: pre-line; user-select: text">{{summaryText}}</div>
+              </sc-if>
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+                <button type="button" onClick="{{copySummary}}" style="min-height: 46px; padding: 0 22px; border-radius: 999px; border: 0; background: #2B44DA; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">{{t.copy}}</button>
+                <span style="font-size: 14px; font-weight: 700; color: #022D56">{{copyStatus}}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; border-radius: 10px; overflow: hidden">
+            <div style="background: #0E2A57; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 15px; font-weight: 700; color: #7FB2F0">{{t.ideaTop}}</span>
+              <span style="font-family: Manrope, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.2; color: #FFFFFF">{{t.ideaTitle}}</span>
+            </div>
+            <div style="flex-grow: 1; background: #DCE6F2; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+              <label for="idea" style="font-size: 15px; line-height: 1.5; color: #022D56">{{t.ideaLabel}}</label>
+              <sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+                <textarea id="idea" rows="3" onInput="{{typeIdea}}" placeholder="{{t.ideaPh}}" style="width: 100%; box-sizing: border-box; resize: vertical; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #AFC0D2; background: #FFFFFF; color: #1A2533; font-size: 14px"></textarea>
+                <button type="button" onClick="{{sendIdea}}" style="align-self: flex-start; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 0; background: #2B44DA; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">{{t.send}}</button>
+              </sc-if>
+              <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-size: 15px; font-weight: 700; color: #022D56">{{t.thanks}}</p>
+              </sc-if>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <p style="margin: 0 auto; font-size: 13px; color: #5B6B80; max-width: 620px; text-align: center">{{t.disclaimer}}</p>
+    </main>
+
+    <sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
+      <div style="position: fixed; inset: 0; z-index: 10; background: rgba(2, 45, 86, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px">
+        <div role="dialog" aria-modal="true" aria-label="{{t.details}}" style="width: 100%; max-width: 560px; box-sizing: border-box; max-height: calc(100vh - 48px); overflow: auto; background: #FFFFFF; border: 0; border-radius: 20px; padding: 28px 30px; box-shadow: 0 20px 50px rgba(2, 45, 86, 0.25); display: flex; flex-direction: column; gap: 14px">
+          <span style="{{detail.chip}}">{{detail.fmt}}</span>
+          <h2 style="margin: 0; font-family: Manrope, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; color: #022D56">{{detail.t}}</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #F3F6FA; font-size: 13px; color: #5B6B80"><span style="display: inline-flex; gap: 8px; align-items: center"><span style="{{t.tagFact}}">{{t.fact}}</span>{{t.factLegend}}</span><span style="display: inline-flex; gap: 8px; align-items: center"><span style="{{t.tagEst}}">{{t.est}}</span>{{t.estLegend}}</span></div>
+          <div class="dgrid" style="display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 10px 14px; align-items: baseline; font-size: 15px; color: #1A2533">
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dPage}}</span><span style="color: #2B44DA; font-weight: 700; text-decoration: underline">{{t.linkSoon}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dWhere}}</span><span>{{detail.where}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dLang}}</span><span>{{detail.lang}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <sc-if value="{{detail.hasWho}}" hint-placeholder-val="{{ false }}"><span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dWho}}</span><span>{{detail.who}}</span><span style="{{t.tagFact}}">{{t.fact}}</span></sc-if>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dFormat}}</span><span>{{detail.format}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dLevel}}</span><span>{{detail.level}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dSkills}}</span><span>{{detail.skills}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dWhy}}</span><span>{{detail.why}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
+          </div>
+          <button type="button" onClick="{{closeDetail}}" style="align-self: flex-end; min-height: 48px; padding: 0 28px; border-radius: 999px; border: 1.5px solid #022D56; background: #FFFFFF; color: #022D56; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 700; cursor: pointer">{{t.close}}</button>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <footer style="position: relative; background: #022D56; color: #D6E2EE; padding: 18px 24px 22px; font-size: 13px; text-align: center">{{t.footer}}</footer>
+</div>
+</template>
+<script src="runtime.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.idea = ''; let ui = 'en'; try { ui = window.localStorage.getItem('cc-ui') || 'en'; } catch (e) {} this.state = { ui, step: 1, skills: [], lvl: null, style: null, time: null, lang: null, goal: null, year: null, flipped: {}, detail: null, sent: false, copied: '' }; }
+  renderVals() {
+    const S = this.state, set = (o) => this.setState(o);
+    const it = S.ui === 'it', L = (en, itv) => (it ? itv : en);
+    const setUi = (v) => { try { window.localStorage.setItem('cc-ui', v); } catch (e) {} set({ ui: v }); };
+    const LEVELS = it ? ['Base', 'Intermedio', 'Avanzato'] : ['Beginner', 'Some experience', 'Experienced'];
+    const Q = {
+      1: { tag: 'Skills', title: 'What do you want to get better at?', hint: 'Pick up to three.', key: 'skills', multi: true, opts: [
+        ['AI basics', 'Foundations'], ['Data literacy', 'Foundations'], ['Python & programming', 'Foundations'],
+        ['Machine learning', 'Technical'], ['Deep learning & computer vision', 'Technical'], ['Generative AI', 'Technical'],
+        ['AI in business & marketing', 'Applied'], ['AI in design & creativity', 'Applied'], ['AI in health & medicine', 'Applied'],
+        ['AI ethics & society', 'Society'], ['AI & law', 'Society'], ['Learning with AI', 'Society']].map(([v, d]) => ({ v, label: v, desc: d })) },
+      2: { tag: 'Purpose', title: 'What do you want it for?', hint: 'Pick one.', key: 'goal', opts: [
+        { v: 'study', label: 'My studies', desc: 'A course, a project or my thesis' }, { v: 'career', label: 'My career', desc: 'Skills for an internship or a job' },
+        { v: 'curious', label: 'Curiosity', desc: 'I just want to understand it' }] },
+      3: { tag: 'Experience', title: 'How much have you programmed before?', hint: 'Be honest – it only changes which courses come first.', key: 'lvl', opts: [
+        { v: 0, label: 'Never', desc: 'I am new to programming' }, { v: 1, label: 'A little', desc: 'I have done a course or two' }, { v: 2, label: 'Regularly', desc: 'I write code most weeks' }] },
+      4: { tag: 'Year', title: 'Where are you in your studies?', hint: 'Some courses are only open to certain years.', key: 'year', opts: [
+        { v: 'b1', label: 'BSc, year 1', desc: 'First year' }, { v: 'b2', label: 'BSc, year 2', desc: 'Second year' },
+        { v: 'b3', label: 'BSc, year 3', desc: 'Third year' }, { v: 'm', label: 'MSc', desc: 'Year 1 or 2' }] },
+      5: { tag: 'Style', title: 'How do you like to learn?', hint: 'Pick one.', key: 'style', opts: [
+        { v: 'theory', label: 'Understand the ideas', desc: 'Lectures and reading' }, { v: 'practice', label: 'Practise', desc: 'Exercises and small tasks' },
+        { v: 'project', label: 'Build something', desc: 'A project, lab or hackathon' }, { v: 'any', label: 'No preference', desc: 'Show me everything' }] },
+      6: { tag: 'Time', title: 'How much time do you have?', hint: 'Pick one.', key: 'time', opts: [
+        { v: 'hours', label: 'A few hours', desc: 'Online, at my own pace' }, { v: 'weeks', label: 'A few weeks', desc: 'Alongside my courses' },
+        { v: 'any', label: 'No preference', desc: 'Show me everything' }] },
+      7: { tag: 'Language', title: 'Which language do you study in?', hint: 'Pick one.', key: 'lang', opts: [
+        { v: 'EN', label: 'English', desc: 'Only English' }, { v: 'IT', label: 'Italian', desc: 'Only Italian' }, { v: 'BOTH', label: 'Both', desc: 'English or Italian' }] }
+    };
+    const C = [
+      { t: 'AI: An Overview', f: 'POK', sk: ['AI basics'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['curious', 'study'] },
+      { t: 'Rethinking Artificial Intelligence', f: 'POK', sk: ['AI basics', 'AI ethics & society'], l: 0, s: 'theory', tm: 'hours', lg: ['EN', 'IT'], g: ['curious'] },
+      { t: 'Learning with AI', f: 'POK', sk: ['Learning with AI', 'AI basics'], l: 0, s: 'practice', tm: 'hours', lg: ['EN', 'IT'], g: ['study'] },
+      { t: 'Python Programming Fundamentals', f: 'POK', sk: ['Python & programming'], l: 0, s: 'practice', tm: 'hours', lg: ['EN'], g: ['study', 'career'] },
+      { t: 'Decode data: a hands-on journey to data literacy', f: 'POK', sk: ['Data literacy', 'Python & programming'], l: 0, s: 'practice', tm: 'hours', lg: ['EN'], g: ['career', 'study'] },
+      { t: 'Ethics of Artificial Intelligence', f: 'POK', sk: ['AI ethics & society'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['curious'] },
+      { t: 'Artificial Intelligence and legal issues', f: 'POK', sk: ['AI & law'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career', 'curious'] },
+      { t: 'AI in Medical Imaging', f: 'POK', sk: ['AI in health & medicine'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career'] },
+      { t: 'Machine Learning', f: 'POK', sk: ['Machine learning'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['study', 'career'] },
+      { t: 'Machine Learning, Maths & Ethics: Hands-on', f: 'POK', sk: ['Machine learning', 'AI ethics & society'], l: 1, s: 'practice', tm: 'hours', lg: ['EN'], g: ['study'] },
+      { t: 'Computer Vision', f: 'POK', sk: ['Deep learning & computer vision'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['study', 'career'] },
+      { t: 'Generative AI: from fundamentals to business applications', f: 'POK', sk: ['Generative AI', 'AI in business & marketing'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career'] },
+      { t: 'Artificial Intelligence and Marketing', f: 'POK', sk: ['AI in business & marketing'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career'] },
+      { t: 'GraphAI: Python for Complex Networks', f: 'POK', sk: ['Machine learning', 'Python & programming'], l: 2, s: 'practice', tm: 'hours', lg: ['EN', 'IT'], g: ['study'] },
+      { t: 'Python with foundations of Data Science and AI', f: 'Passion in Action', sk: ['Python & programming', 'Data literacy', 'AI basics'], l: 0, s: 'practice', tm: 'weeks', lg: ['EN', 'IT'], g: ['study', 'career'] },
+      { t: 'Data Science & AI Engineer Academy', f: 'Passion in Action', sk: ['Data literacy', 'Machine learning'], l: 1, s: 'project', tm: 'weeks', lg: ['EN'], g: ['career'] },
+      { t: 'Ideate, Invent, Innovate (hackathon)', f: 'Passion in Action', sk: ['Machine learning', 'AI in design & creativity'], l: 1, s: 'project', tm: 'weeks', lg: ['EN', 'IT'], g: ['study', 'career'] },
+      { t: 'AI-JUMP!', f: 'Passion in Action', sk: ['AI basics', 'Learning with AI'], l: 0, s: 'practice', tm: 'weeks', lg: ['IT'], note: 'only for first-year students', g: ['study'], only: 'b1' }
+    ];
+    const QIT = {
+      1: ['Competenze', 'In cosa vuoi migliorare?', 'Scegline fino a tre.'], 2: ['Obiettivo', 'A cosa ti serve?', 'Scegline uno.'],
+      3: ['Esperienza', 'Quanto hai programmato finora?', 'Sii sincero: cambia solo l’ordine dei corsi.'], 4: ['Anno', 'A che punto sei dei tuoi studi?', 'Alcuni corsi sono aperti solo a certi anni.'],
+      5: ['Stile', 'Come preferisci imparare?', 'Scegline uno.'], 6: ['Tempo', 'Quanto tempo hai?', 'Scegline uno.'], 7: ['Lingua', 'In che lingua studi?', 'Scegline una.']
+    };
+    const OIT = {
+      'AI basics': ['Basi di IA', 'Fondamenti'], 'Data literacy': ['Alfabetizzazione dei dati', 'Fondamenti'], 'Python & programming': ['Python e programmazione', 'Fondamenti'],
+      'Machine learning': ['Machine learning', 'Tecnico'], 'Deep learning & computer vision': ['Deep learning e computer vision', 'Tecnico'], 'Generative AI': ['IA generativa', 'Tecnico'],
+      'AI in business & marketing': ['IA per business e marketing', 'Applicato'], 'AI in design & creativity': ['IA per design e creatività', 'Applicato'], 'AI in health & medicine': ['IA in sanità e medicina', 'Applicato'],
+      'AI ethics & society': ['Etica dell’IA e società', 'Società'], 'AI & law': ['IA e diritto', 'Società'], 'Learning with AI': ['Imparare con l’IA', 'Società'],
+      study: ['I miei studi', 'Un corso, un progetto o la tesi'], career: ['La mia carriera', 'Competenze per un tirocinio o un lavoro'], curious: ['Curiosità', 'Voglio solo capirla'],
+      0: ['Mai', 'Sono nuovo alla programmazione'], 1: ['Un po’', 'Ho seguito uno o due corsi'], 2: ['Regolarmente', 'Scrivo codice quasi ogni settimana'],
+      b1: ['Triennale, 1° anno', 'Primo anno'], b2: ['Triennale, 2° anno', 'Secondo anno'], b3: ['Triennale, 3° anno', 'Terzo anno'], m: ['Magistrale', '1° o 2° anno'],
+      theory: ['Capire le idee', 'Lezioni e letture'], practice: ['Esercitarmi', 'Esercizi e piccoli compiti'], project: ['Costruire qualcosa', 'Un progetto, un laboratorio o un hackathon'],
+      hours: ['Qualche ora', 'Online, al mio ritmo'], weeks: ['Qualche settimana', 'In parallelo ai miei corsi'],
+      EN: ['Inglese', 'Solo inglese'], IT: ['Italiano', 'Solo italiano'], BOTH: ['Entrambe', 'Inglese o italiano']
+    };
+    if (it) {
+      Object.keys(Q).forEach((k) => {
+        const q0 = Q[k]; [q0.tag, q0.title, q0.hint] = QIT[k];
+        q0.opts.forEach((o) => { if (o.v === 'any') { o.label = 'Nessuna preferenza'; o.desc = 'Mostrami tutto'; } else if (OIT[o.v]) { [o.label, o.desc] = OIT[o.v]; } });
+      });
+    }
+    const SK = (v) => (Q[1].opts.find((o) => o.v === v) || { label: v }).label;
+    const EB = '#2B44DA', EBT = '#EEF1FE', NAVY = '#022D56', STEEL = '#6098C8', LINE = '#D3DCE6', TINT = '#E8F0F8', DEEP = '#011B35', MUTED = '#5B6B80';
+    const H = "font-family: Manrope, sans-serif; ";
+    const answered = (k) => (k === 'skills' ? S.skills.length > 0 : S[k] !== null);
+    const step = S.step, done = step > 7;
+    let q = { tag: '', title: '', hint: '', options: [] }, status = '', cannotNext = true;
+    if (!done) {
+      const d = Q[step];
+      q = { tag: d.tag, title: d.title, hint: d.hint, options: d.opts.map((o, oi) => {
+        const sel = d.multi ? S.skills.includes(o.v) : S[d.key] === o.v;
+        const full = d.multi && S.skills.length >= 3 && !sel;
+        return {
+          label: o.label, desc: o.desc, pressed: sel ? 'true' : 'false', key: 'ABCDEFGHIJKL'[oi],
+          style: 'display: flex; gap: 14px; align-items: center; width: 100%; box-sizing: border-box; text-align: left; padding: 16px 18px; border-radius: 14px; color: ' + NAVY + '; cursor: ' + (full ? 'not-allowed' : 'pointer') + '; ' + (sel ? 'background: ' + EBT + '; border: 2px solid ' + EB + ';' : 'background: #FFFFFF; border: 2px solid ' + LINE + ';') + (full ? ' opacity: 0.45;' : ''),
+          keyStyle: 'flex-shrink: 0; width: 22px; height: 22px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: ' + (d.multi ? '6px' : '50%') + '; ' + (sel ? 'background: ' + EB + '; border: 2px solid ' + EB + ';' : 'background: #FFFFFF; border: 2px solid #AFC0D2;'),
+          tickStyle: sel ? 'display: block' : 'display: none',
+          pick: () => {
+            if (d.multi) { const c = S.skills; if (c.includes(o.v)) set({ skills: c.filter((x) => x !== o.v) }); else if (c.length < 3) set({ skills: c.concat(o.v) }); }
+            else set({ [d.key]: o.v });
+          }
+        };
+      }) };
+      cannotNext = !answered(d.key);
+      const left = 7 - step;
+      const cheer = step === 7 ? L('Last one – your path is ready to unlock', 'Ultima domanda – il tuo percorso è pronto') : step >= 5 ? L('Almost there – ' + left + ' to go', 'Quasi fatto – ne mancano ' + left) : L('Level ' + step + ' cleared – ' + left + ' to go', 'Livello ' + step + ' superato – ne mancano ' + left);
+      status = d.multi ? (S.skills.length === 0 ? L('Choose at least one', 'Scegline almeno una') : S.skills.length + L(' of 3 selected – ', ' di 3 selezionate – ') + cheer.toLowerCase()) : (cannotNext ? L('Choose one to continue', 'Scegline una per continuare') : cheer);
+    }
+    // scoring
+    let stages = [], near = [], summary = '', all = [], explorer = [], dirAngle = 0;
+    const GRP = { 'AI basics': 'W', 'Data literacy': 'W', 'Python & programming': 'W', 'Machine learning': 'N', 'Deep learning & computer vision': 'N', 'Generative AI': 'N',
+      'AI in business & marketing': 'E', 'AI in design & creativity': 'E', 'AI in health & medicine': 'E', 'AI ethics & society': 'S', 'AI & law': 'S', 'Learning with AI': 'S' };
+    const GNAME = { N: L('Technical', 'Tecnico'), E: L('Applied', 'Applicato'), S: L('Society', 'Società'), W: L('Foundations', 'Fondamenti') };
+    const DIRS = [
+      [L('North', 'Nord'), L('Technical depth', 'Profondità tecnica')],
+      [L('North-East', 'Nord-Est'), L('Technical skills you can apply', 'Competenze tecniche da applicare')],
+      [L('East', 'Est'), L('Using AI in your own field', 'Usare l’IA nel tuo campo')],
+      [L('South-East', 'Sud-Est'), L('Applying AI with people in mind', 'Applicare l’IA pensando alle persone')],
+      [L('South', 'Sud'), L('AI and society', 'IA e società')],
+      [L('South-West', 'Sud-Ovest'), L('The basics and their impact', 'Le basi e il loro impatto')],
+      [L('West', 'Ovest'), L('Strong foundations first', 'Prima delle basi solide')],
+      [L('North-West', 'Nord-Ovest'), L('From the basics to technical skills', 'Dalle basi alle competenze tecniche')],
+      [L('Centre', 'Centro'), L('A bit of everything', 'Un po’ di tutto')]
+    ];
+    let dirIdx = 8;
+    if (done) {
+      const scored = [];
+      C.forEach((c, ci) => {
+        const m = c.sk.filter((s) => S.skills.includes(s));
+        if (!m.length) return;
+        let sc = 3 * m.length; const why = [L('matches ', 'corrisponde a ') + m.map(SK).join(' + ')];
+        const gap = c.l - S.lvl;
+        if (gap === 0) { sc += 2; why.push(L('fits your level', 'adatto al tuo livello')); } else if (gap >= 2) { sc -= 3; why.push(L('may be too advanced', 'potrebbe essere troppo avanzato')); } else if (gap < 0) { why.push(L('a quick refresher', 'un rapido ripasso')); }
+        if (S.style !== 'any' && c.s === S.style) { sc += 1; why.push(Q[5].opts.find((o) => o.v === c.s).label.toLowerCase()); }
+        if (S.time !== 'any') { if (c.tm === S.time) { sc += 2; why.push(c.tm === 'hours' ? L('a few hours online', 'qualche ora online') : L('a few weeks alongside your courses', 'qualche settimana in parallelo ai corsi')); } else sc -= 1; }
+        if (c.g && c.g.includes(S.goal)) { sc += 1; why.push(L('good for ', 'utile per ') + Q[2].opts.find((o) => o.v === S.goal).label.toLowerCase()); }
+        const yearOk = !c.only || c.only === S.year;
+        const langOk = S.lang === 'BOTH' || c.lg.includes(S.lang);
+        const lang = c.lg.length === 2 ? L('English + Italian', 'Inglese + italiano') : c.lg[0] === 'EN' ? L('English', 'Inglese') : L('Italian', 'Italiano');
+        const note = c.note ? L(c.note, 'solo per studenti del primo anno') : '';
+        const format = c.tm === 'hours' ? L('Online, self-paced (a few hours)', 'Online, al tuo ritmo (qualche ora)') : L('A few weeks, alongside your courses', 'Qualche settimana, in parallelo ai corsi');
+        const item = { id: ci, t: c.t, fmt: c.f, match: m.map(SK).join(' + '), lang, format, level: LEVELS[c.l], skills: c.sk.map(SK).join(', '),
+          factLine: (c.f === 'POK' ? 'POK' : 'Passion in Action') + ' · ' + lang, estLine: (c.tm === 'hours' ? L('A few hours', 'Qualche ora') : L('A few weeks', 'Qualche settimana')) + ' · ' + LEVELS[c.l], hasWho: !!note, who: note,
+          facts: lang + ' · ' + (c.tm === 'hours' ? 'Online' : L('A few weeks', 'Qualche settimana')) + ' · ' + LEVELS[c.l],
+          why: why.join(' · ').replace(/^./, (x) => x.toUpperCase()),
+          where: c.f === 'POK' ? L('POK – PoliMi Open Knowledge, the online course catalogue', 'POK – PoliMi Open Knowledge, il catalogo dei corsi online') : L('Passion in Action – PoliMi’s extra-curricular courses', 'Passion in Action – i corsi extracurricolari del PoliMi'),
+          sc, l: c.l, s: c.s, pct: Math.max(0, Math.min(100, Math.round(sc / (3 * S.skills.length + 7) * 100))) + L('% match', '% affinità') };
+        if (!yearOk) near.push({ t: c.t, why: L('matches your skills, but it is ', 'corrisponde alle tue competenze, ma è ') + note });
+        else if (!langOk) near.push({ t: c.t, why: L('matches your skills, but it is taught in ' + (c.lg.includes('IT') ? 'Italian' : 'English') + ' only', 'corrisponde alle tue competenze, ma è tenuto solo in ' + (c.lg.includes('IT') ? 'italiano' : 'inglese')) });
+        else scored.push(item);
+      });
+      scored.sort((a, b) => b.sc - a.sc);
+      const top = scored.slice(0, 6);
+      const chip = (f) => 'display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; ' + (f === 'POK' ? 'background: ' + TINT + '; color: ' + NAVY + ';' : 'background: #FFF1C9; color: #6B4B00;');
+      top.forEach((c) => {
+        const on = !!S.flipped[c.id];
+        c.chip = chip(c.fmt);
+        c.inner = 'position: relative; width: 100%; height: 100%; transition: transform 0.5s ease; transform-style: preserve-3d; transform: rotateY(' + (on ? 180 : 0) + 'deg);';
+        c.flip = () => set({ flipped: Object.assign({}, S.flipped, { [c.id]: !on }) });
+        c.open = () => set({ detail: c.id });
+      });
+      const groups = [
+        { title: L('Start here', 'Inizia da qui'), test: (c) => c.l <= S.lvl && c.s !== 'project' },
+        { title: L('Go deeper', 'Approfondisci'), test: (c) => c.l > S.lvl && c.s !== 'project' },
+        { title: L('Get hands-on', 'Passa alla pratica'), test: (c) => c.s === 'project' }
+      ];
+      let n = 0;
+      groups.forEach((g) => { const cs = top.filter(g.test); if (cs.length) { n += 1; stages.push({ num: String(n), title: g.title, courses: cs }); } });
+      all = top;
+      near = near.slice(0, 2);
+      // ---- your direction: each skill pulls the needle towards its group
+      let vx = 0, vy = 0;
+      S.skills.forEach((k) => { const g = GRP[k]; if (g === 'N') vy += 1; if (g === 'S') vy -= 1; if (g === 'E') vx += 1; if (g === 'W') vx -= 1; });
+      if (vx !== 0 || vy !== 0) { dirAngle = Math.round(Math.atan2(vx, vy) * 180 / Math.PI); dirIdx = ((Math.round(dirAngle / 45) % 8) + 8) % 8; }
+      const mine = S.skills.map((k) => GRP[k]);
+      // ---- explorer pick: one course in a direction you did not choose
+      let best = null;
+      C.forEach((c, ci) => {
+        if (c.sk.some((k) => S.skills.includes(k))) return;
+        const gs = c.sk.map((k) => GRP[k]);
+        if (gs.some((g) => mine.includes(g))) return;
+        if (c.only && c.only !== S.year) return;
+        if (!(S.lang === 'BOTH' || c.lg.includes(S.lang))) return;
+        const gap = c.l - S.lvl;
+        let sc = gap === 0 ? 2 : gap === 1 ? 1 : gap >= 2 ? -3 : 0;
+        if (S.time === 'any' || c.tm === S.time) sc += 1;
+        if (c.g && c.g.includes(S.goal)) sc += 1;
+        if (S.style !== 'any' && c.s === S.style) sc += 1;
+        if (!best || sc > best.sc) best = { c, ci, sc, g: gs[0] };
+      });
+      if (best) {
+        const c = best.c;
+        const lang = c.lg.length === 2 ? L('English + Italian', 'Inglese + italiano') : c.lg[0] === 'EN' ? L('English', 'Inglese') : L('Italian', 'Italiano');
+        const ex = { id: best.ci, t: c.t, fmt: c.f, match: c.sk.map(SK).join(' + '), lang, level: LEVELS[c.l], skills: c.sk.map(SK).join(', '),
+          format: c.tm === 'hours' ? L('Online, self-paced (a few hours)', 'Online, al tuo ritmo (qualche ora)') : L('A few weeks, alongside your courses', 'Qualche settimana, in parallelo ai corsi'),
+          factLine: (c.f === 'POK' ? 'POK' : 'Passion in Action') + ' · ' + lang, estLine: (c.tm === 'hours' ? L('A few hours', 'Qualche ora') : L('A few weeks', 'Qualche settimana')) + ' · ' + LEVELS[c.l],
+          hasWho: false, who: '', pct: L('Detour', 'Deviazione'),
+          why: L('Outside your direction: a ' + GNAME[best.g].toLowerCase() + ' course that pairs well with what you picked', 'Fuori dalla tua direzione: un corso di area ' + GNAME[best.g].toLowerCase() + ' che si abbina bene alle tue scelte'),
+          where: c.f === 'POK' ? L('POK – PoliMi Open Knowledge, the online course catalogue', 'POK – PoliMi Open Knowledge, il catalogo dei corsi online') : L('Passion in Action – PoliMi’s extra-curricular courses', 'Passion in Action – i corsi extracurricolari del PoliMi') };
+        const on = !!S.flipped[ex.id];
+        ex.chip = chip(ex.fmt);
+        ex.inner = 'position: relative; width: 100%; height: 100%; transition: transform 0.5s ease; transform-style: preserve-3d; transform: rotateY(' + (on ? 180 : 0) + 'deg);';
+        ex.flip = () => set({ flipped: Object.assign({}, S.flipped, { [ex.id]: !on }) });
+        ex.open = () => set({ detail: ex.id });
+        explorer = [ex];
+        all = all.concat(explorer);
+      }
+      summary = L('You picked: ', 'Hai scelto: ') + S.skills.map(SK).join(', ') + ' · ' + Q[2].opts.find((o) => o.v === S.goal).label.toLowerCase() + ' · ' + Q[4].opts.find((o) => o.v === S.year).label + ' · ' + LEVELS[S.lvl].toLowerCase() + ' · ' + Q[6].opts.find((o) => o.v === S.time).label.toLowerCase() + ' · ' + Q[7].opts.find((o) => o.v === S.lang).label;
+    }
+    const detail = all.find((c) => c.id === S.detail) || null;
+    const pill = (on) => 'min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; ' + (on ? 'background: ' + EB + '; color: #FFFFFF; border: 1.5px solid ' + EB + ';' : 'background: #FFFFFF; color: ' + NAVY + '; border: 1.5px solid #C9D3DF;');
+    const routes = done ? [3, 6, 5, 7].map((k) => ({ label: Q[k].tag, opts: Q[k].opts.map((o) => ({ label: o.label, pressed: S[Q[k].key] === o.v ? 'true' : 'false', style: pill(S[Q[k].key] === o.v), pick: () => set({ [Q[k].key]: o.v, flipped: {}, copied: '' }) })) })) : [];
+    const summaryText = done ? [L('My Course Compass path', 'Il mio percorso Course Compass'), summary, ''].concat(stages.map((st) => '0' + st.num + ' ' + st.title + '\n' + st.courses.map((c) => '- ' + c.t + ' (' + c.fmt + ', ' + c.pct + ')').join('\n'))).join('\n') : '';
+    const trail = [1, 2, 3, 4, 5, 6, 7].map((k) => {
+      const isDone = done || k < step, isNow = !done && k === step;
+      const d = 'flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; ' + H + 'font-weight: 600; ';
+      return {
+        num: isDone ? '\u2713' : String(k),
+        label: Q[k].tag,
+        nodeStyle: d + (isNow
+          ? 'width: 46px; height: 46px; font-size: 18px; background: #FFFFFF; color: ' + EB + '; border: 3px solid ' + EB + '; box-shadow: 0 0 0 6px ' + EBT + ';'
+          : isDone ? 'width: 38px; height: 38px; font-size: 17px; background: ' + NAVY + '; color: #FFFFFF; border: 0;'
+          : 'width: 38px; height: 38px; font-size: 16px; background: #FFFFFF; color: #8A96A6; border: 2px dashed #B8C3D1;'),
+        labelStyle: H + 'font-size: 12px; font-weight: 700; white-space: nowrap; color: ' + (isNow ? EB : isDone ? NAVY : '#7C8898'),
+        lineStyle: 'flex-grow: 1; min-width: 8px; height: 0; margin: 22px -16px 0; border-top: 3px dashed ' + (isDone ? NAVY : '#C3CEDB') + ';'
+      };
+    });
+    return {
+      setIt: () => setUi('it'), setEn: () => setUi('en'),
+      toFirst: () => set({ step: 1, flipped: {}, detail: null, copied: '' }),
+      t: {
+        isIt: it ? 'true' : 'false', isEn: it ? 'false' : 'true', itStyle: ((on) => 'min-height: 40px; min-width: 40px; padding: 0 6px; background: transparent; border: 0; border-bottom: 2px solid ' + (on ? '#6FA8F5' : 'transparent') + '; color: ' + (on ? '#FFFFFF' : '#8FA6C2') + '; font-size: 15px; font-weight: 700; cursor: pointer;')(it), enStyle: ((on) => 'min-height: 40px; min-width: 40px; padding: 0 6px; background: transparent; border: 0; border-bottom: 2px solid ' + (on ? '#6FA8F5' : 'transparent') + '; color: ' + (on ? '#FFFFFF' : '#8FA6C2') + '; font-size: 15px; font-weight: 700; cursor: pointer;')(!it),
+        leave: L('Leave and go to the start page', 'Esci e torna alla pagina iniziale'), trailAria: L('Your path', 'Il tuo percorso'),
+        qOf: L('Question ', 'Domanda ') + Math.min(step, 7) + L(' of 7 · ', ' di 7 · ') + q.tag, back: L('Back', 'Indietro'),
+        your: L('Your', 'I tuoi'), courses: L('courses', 'corsi'),
+        matchLine: (all.length - explorer.length) + L(' courses match your answers. Click a card for a short summary.', ' corsi corrispondono alle tue risposte. Clicca una scheda per un breve riepilogo.'),
+        showSummary: L('Show summary:', 'Mostra riepilogo:'), forLabel: L('For', 'Per'), flipBack: L('Flip back', 'Gira'), moreInfo: L('More info', 'Più informazioni'), why: L('Why:', 'Perché:'),
+        almost: L('Almost a match', 'Quasi adatti'), route: L('Not quite right? Try another route', 'Non è quello che cercavi? Prova un altro percorso'), whatNext: L('What next?', 'E adesso?'), routeLabel: L('Not quite right?', 'Non ti convince?'), routeTitle: L('Try another route', 'Prova un altro percorso'), ideaTop: L('Missing a course?', 'Manca un corso?'), ideaTitle: L('Tell us', 'Diccelo'), routeSub: L('Go back to question 1 and answer differently to see where else you could go.', 'Torna alla domanda 1 e rispondi in modo diverso per scoprire altre direzioni.'), toFirst: L('Start over', 'Ricomincia'),
+        save: L('Save game', 'Salva partita'), keep: L('Keep your path', 'Salva il tuo percorso'), keepSub: L('Copy a short summary of your answers and courses for your notes, or to send to a friend.', 'Copia un breve riepilogo delle tue risposte e dei corsi per i tuoi appunti, o da inviare a un amico.'),
+        copy: L('Copy summary', 'Copia riepilogo'), idea: L('Missing something? Tell us', 'Manca qualcosa? Diccelo'),
+        ideaLabel: L('Suggest a course we should add, or an idea to make Course Compass better.', 'Suggerisci un corso da aggiungere o un’idea per migliorare Course Compass.'),
+        ideaPh: L('e.g. Add the course … / I would like to filter by …', 'es. Aggiungete il corso … / Vorrei filtrare per …'), send: L('Send idea', 'Invia idea'),
+        thanks: L('Thanks! Your idea is noted. (In this prototype it is not sent anywhere yet.)', 'Grazie! Abbiamo preso nota della tua idea. (In questo prototipo non viene ancora inviata da nessuna parte.)'),
+        startOver: L('Start over', 'Ricomincia'),
+        disclaimer: L('Course levels and goal tags are our assessment. Recommendations do not guarantee learning outcomes – check your study plan before you enrol.', 'Livelli dei corsi e obiettivi sono una nostra valutazione. I consigli non garantiscono i risultati di apprendimento: controlla il tuo piano di studi prima di iscriverti.'),
+        navFind: L('Find your courses', 'Trova i tuoi corsi'), navHow: L('How it works', 'Come funziona'), dPage: L('Course page', 'Pagina del corso'), linkSoon: L('Link', 'Link'),
+        yourDir: L('Your direction', 'La tua direzione'),
+        dirHelp: L('The four directions are four kinds of skills. Every skill you picked pulls the needle towards its side.', 'Le quattro direzioni sono quattro tipi di competenze. Ogni competenza che hai scelto tira l’ago dalla sua parte.'),
+        routeAria: L('Your route', 'Il tuo percorso'), startStop: L('Start', 'Partenza'), goalStop: L('Goal reached', 'Meta raggiunta'),
+        detour: L('Detour', 'Deviazione'), explorer: L('Explorer pick', 'Scelta da esploratore'),
+        explorerSub: L('One course in a direction you did not choose. Good paths sometimes take a detour.', 'Un corso in una direzione che non hai scelto. A volte i percorsi migliori fanno una deviazione.'),
+        fact: 'PoliMi', est: L('Our estimate', 'Nostra stima'),
+        tagFact: 'display: inline-flex; align-items: center; white-space: nowrap; min-height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; background: ' + NAVY + '; color: #FFFFFF; border: 1.5px solid ' + NAVY + ';',
+        tagEst: 'display: inline-flex; align-items: center; white-space: nowrap; min-height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; background: #FFFFFF; color: ' + NAVY + '; border: 1.5px dashed #7C8898;',
+        factLegend: L('taken from PoliMi’s own pages', 'preso dalle pagine del PoliMi'), estLegend: L('our own assessment', 'una nostra valutazione'),
+        dWho: L('Who can take it', 'Chi può seguirlo'),
+        details: L('Course details', 'Dettagli del corso'), dSkills: L('Skills', 'Competenze'), dLevel: L('Level', 'Livello'), dFormat: L('Time', 'Tempo'), dLang: L('Language', 'Lingua'), dWhy: L('Why it fits', 'Perché fa per te'), dWhere: L('Catalogue', 'Catalogo'), close: L('Close', 'Chiudi'),
+        footer: L('Student prototype for EDU Playlist – not an official Politecnico di Milano service.', 'Prototipo studentesco per EDU Playlist – non è un servizio ufficiale del Politecnico di Milano.')
+      },
+      trail,
+      goalStyle: 'flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%; display: block; ' + (done ? 'box-shadow: 0 0 0 6px ' + EBT + ';' : 'box-shadow: 0 6px 18px rgba(2, 45, 86, 0.16);'),
+      goalFace: done ? NAVY : '#FFFFFF', goalInk: done ? '#FFFFFF' : NAVY, goalSoft: done ? '#6F8DB3' : '#C3CEDB',
+      goalNorth: done ? '#FF8A8A' : '#C8102E', goalNeedle: done ? '#FF6B6B' : '#C8102E',
+      needleStyle: 'transform-box: view-box; transform-origin: 20px 20px; transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); transform: rotate(' + (done ? dirAngle : Math.round(150 - (step - 1) * (150 / 7))) + 'deg);',
+      goalText: done ? L('Found it!', 'Trovata!') : L('Your direction', 'La tua direzione'),
+      goalAria: done ? L('Compass pointing north: your path is found', 'La bussola punta a nord: hai trovato il tuo percorso') : L('Compass turning towards your path, ' + (step - 1) + ' of 7 answered', 'La bussola si gira verso il tuo percorso, ' + (step - 1) + ' di 7 risposte'),
+      goalLabel: H + 'font-size: 13px; font-weight: 700; white-space: nowrap; color: ' + (done ? EB : NAVY),
+      barStyle: 'position: sticky; bottom: 0; z-index: 2; border-top: 2px solid ' + (cannotNext ? '#E5E9EF' : '#C9D3FB') + '; background: ' + (cannotNext ? '#FFFFFF' : EBT) + ';',
+      feedbackStyle: H + 'font-size: 18px; font-weight: 700; color: ' + (cannotNext ? MUTED : EB),
+      nCourses: String(all.length - explorer.length), playing: !done, done, level: String(Math.min(step, 7)), q, status, cannotNext,
+      nextLabel: step === 7 ? L('Show my courses', 'Mostra i miei corsi') : L('Continue', 'Continua'),
+      nextStyle: 'min-height: 52px; min-width: 190px; padding: 0 32px; border-radius: 999px; ' + H + 'font-size: 16px; font-weight: 700; ' + (cannotNext ? 'background: #FFFFFF; color: #8A96A6; border: 1.5px solid #C9D3DF; cursor: not-allowed;' : 'background: ' + EB + '; color: #FFFFFF; border: 1.5px solid ' + EB + '; cursor: pointer;'),
+      notFirst: step > 1,
+      back: () => { if (step > 1) set({ step: step - 1 }); },
+      next: () => { if (!cannotNext) set({ step: step + 1 }); },
+      restart: () => { this.idea = ''; set({ ui: S.ui, step: 1, skills: [], lvl: null, style: null, time: null, lang: null, goal: null, year: null, flipped: {}, detail: null, sent: false, copied: '' }); },
+      stages, near, hasNear: near.length > 0, summary, explorer, hasExplorer: explorer.length > 0,
+      dir: { n: GNAME.N, e: GNAME.E, s: GNAME.S, w: GNAME.W, name: DIRS[dirIdx][0], phrase: DIRS[dirIdx][1],
+        aria: L('Compass pointing ', 'Bussola che punta a ') + DIRS[dirIdx][0],
+        needle: 'transform-box: view-box; transform-origin: 20px 20px; transition: transform 0.8s ease; transform: rotate(' + dirAngle + 'deg);' },
+      hasDetail: !!detail, detail: detail || { hasWho: false, who: '', t: '', fmt: '', chip: '', skills: '', level: '', format: '', lang: '', why: '', where: '' },
+      closeDetail: () => set({ detail: null }),
+      typeIdea: (e) => { this.idea = e && e.target ? e.target.value : ''; },
+      sendIdea: () => { if (this.idea.trim()) set({ sent: true }); },
+      sent: S.sent, notSent: !S.sent,
+      routes, summaryText,
+      copyStatus: S.copied === 'ok' ? L('Copied!', 'Copiato!') : S.copied === 'fail' ? L('Select the text above and copy it', 'Seleziona il testo qui sopra e copialo') : '', copyFailed: S.copied === 'fail',
+      copySummary: () => { try { navigator.clipboard.writeText(summaryText).then(() => set({ copied: 'ok' }), () => set({ copied: 'fail' })); } catch (e) { set({ copied: 'fail' }); } }
+    };
+  }
+}
+mountPage(Component);
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Compass – find the courses for the skills you want to grow</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Course Compass – find the PoliMi courses for the skills you want to grow. A student prototype for PoliMi's EDU Playlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#FFFFFF}
+a{color:#022D56}a:hover{color:#2B44DA}
+header a:hover{color:#BFD3EA !important}
+a:focus-visible,button:focus-visible{outline:3px solid #6098C8;outline-offset:3px}
+.hero{background-image:linear-gradient(90deg,rgba(255,255,255,0.97) 0%,rgba(255,255,255,0.9) 36%,rgba(255,255,255,0.25) 64%,rgba(255,255,255,0) 100%),url(img/polimi-building.jpg);background-size:cover;background-position:right center}
+.bigcompass{position:absolute;right:-20%;top:50%;width:min(1100px,95vw);height:auto;transform:translateY(-50%);opacity:0.9;pointer-events:none}
+@media (max-width: 900px){.hero{background-image:linear-gradient(0deg,rgba(255,255,255,0.96) 0%,rgba(255,255,255,0.88) 70%,rgba(255,255,255,0.5) 100%),url(img/polimi-building.jpg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 100vh; background: #FFFFFF; color: #022D56; display: flex; flex-direction: column">
+
+  <header style="background: #022D56">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 18px 40px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between">
+      <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF">
+        <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" style="display: block; flex-shrink: 0"><circle cx="27" cy="27" r="25" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="1.6 2.4"></circle><circle cx="27" cy="27" r="19" fill="none" stroke="#FFFFFF" stroke-width="1.2"></circle><g transform="rotate(38 27 27)"><polygon points="27,12 30.5,27 23.5,27" fill="#C8102E"></polygon><polygon points="27,42 30.5,27 23.5,27" fill="#FFFFFF"></polygon></g><circle cx="27" cy="27" r="2" fill="#022D56" stroke="#FFFFFF" stroke-width="1"></circle></svg>
+        <span style="display: flex; flex-direction: column; line-height: 1.1">
+          <span style="font-size: 17px; font-weight: 500; letter-spacing: 0.3px; color: #BFD3EA">EDU PLAYLIST</span><span style="font-size: 19px; font-weight: 800; letter-spacing: 0.3px">COURSE COMPASS</span>
+        </span>
+      </a>
+      <nav aria-label="Main" style="display: flex; gap: 36px; align-items: center; font-size: 17px; font-weight: 500">
+        <a href="find-your-courses.html" style="text-decoration: none; padding: 10px 0; border-bottom: 2px solid transparent; color: #FFFFFF">{{navFind}}</a>
+        <a href="how-it-works.html" style="text-decoration: none; padding: 10px 0; border-bottom: 2px solid transparent; color: #FFFFFF">{{navHow}}</a>
+      </nav>
+      <div role="group" aria-label="Language" style="display: flex; gap: 10px"><button type="button" onClick="{{setIt}}" aria-pressed="{{isIt}}" style="{{itStyle}}">IT</button><button type="button" onClick="{{setEn}}" aria-pressed="{{isEn}}" style="{{enStyle}}">EN</button></div>
+    </div>
+  </header>
+
+  <main style="flex-grow: 1; display: flex">
+    <section class="hero" style="position: relative; width: 100%; overflow: hidden; display: flex; align-items: center">
+      <svg viewBox="0 0 40 40" aria-hidden="true" class="bigcompass"><circle cx="20" cy="20" r="19.3" fill="none" stroke="#FFFFFF" stroke-width="0.3" stroke-dasharray="0.4 0.7"></circle><circle cx="20" cy="20" r="17.9" fill="rgba(255,255,255,0.28)" stroke="#FFFFFF" stroke-width="0.7"></circle><circle cx="20" cy="20" r="12.4" fill="none" stroke="#FFFFFF" stroke-width="0.3"></circle><g stroke="#FFFFFF" stroke-width="0.3" stroke-linecap="round"><line x1="20" y1="2.4" x2="20" y2="3.6"></line><line x1="20" y1="36.4" x2="20" y2="37.6"></line><line x1="2.4" y1="20" x2="3.6" y2="20"></line><line x1="36.4" y1="20" x2="37.6" y2="20"></line></g><g font-family="Manrope, sans-serif" font-size="2.6" font-weight="800" text-anchor="middle" fill="#FFFFFF"><text x="20" y="6.4">N</text><text x="20" y="35.4">S</text><text x="34.6" y="20.9">E</text><text x="5.4" y="20.9">W</text></g><g transform="rotate(38 20 20)" fill="#FFFFFF"><polygon points="20,8.6 22.2,20 17.8,20"></polygon><polygon points="20,31.4 22.2,20 17.8,20" fill-opacity="0.55"></polygon></g><circle cx="20" cy="20" r="1.4" fill="none" stroke="#FFFFFF" stroke-width="0.5"></circle></svg>
+      
+      <div style="position: relative; width: 100%; max-width: 1280px; margin: 0 auto; padding: 72px 40px 80px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 40px"><div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <span style="font-size: 18px; font-weight: 700; color: #2B44DA">{{label}}</span>
+        <h1 style="margin: 0; max-width: 680px; font-size: 62px; font-weight: 800; line-height: 1.06; letter-spacing: -1.4px; color: #022D56">{{h1a}} <span style="background: linear-gradient(90deg, #2B44DA 0%, #6FA8F5 100%); -webkit-background-clip: text; background-clip: text; color: transparent">{{h1b}}</span></h1>
+        <p style="margin: 0; font-size: 20px; line-height: 1.5; color: #1A2533; max-width: 560px">{{lead}}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 6px">
+          <a href="find-your-courses.html" style="display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 30px; background: #2B44DA; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; border-radius: 999px">{{startBtn}} <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+          <span style="font-size: 15px; color: #33435A">{{small}}</span>
+        </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer style="background: #022D56; color: #D6E2EE; padding: 22px 40px 26px; font-size: 14px; text-align: center">{{footer}}</footer>
+</div>
+</template>
+<script src="runtime.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); let ui = 'en'; try { ui = window.localStorage.getItem('cc-ui') || 'en'; } catch (e) {} this.state = { ui }; }
+  renderVals() {
+    const it = this.state.ui === 'it', L = (en, itv) => (it ? itv : en);
+    const setUi = (v) => { try { window.localStorage.setItem('cc-ui', v); } catch (e) {} this.setState({ ui: v }); };
+    const tog = (on) => 'min-height: 40px; min-width: 40px; padding: 0 6px; background: transparent; border: 0; border-bottom: 2px solid ' + (on ? '#6FA8F5' : 'transparent') + '; color: ' + (on ? '#FFFFFF' : '#8FA6C2') + '; font-size: 16px; font-weight: 700; cursor: pointer;';
+    return {
+      setIt: () => setUi('it'), setEn: () => setUi('en'),
+      isIt: it ? 'true' : 'false', isEn: it ? 'false' : 'true', itStyle: tog(it), enStyle: tog(!it),
+      label: L('Find the courses for the skills you want to grow', 'Trova i corsi per le competenze che vuoi sviluppare'),
+      navFind: L('Find your courses', 'Trova i tuoi corsi'),
+      navHow: L('How it works', 'Come funziona'),
+      startBtn: L('Start here', 'Inizia qui'),
+      footer: L('Student prototype for EDU Playlist – not an official Politecnico di Milano service.', 'Prototipo studentesco per EDU Playlist – non è un servizio ufficiale del Politecnico di Milano.'),
+      h1a: L('Lost among all the courses? Find', 'Ti sei perso tra tutti i corsi? Trova'),
+      h1b: L('your direction', 'la tua direzione'),
+      lead: L('Seven short questions. A path of PoliMi courses – regular courses, POK online courses and Passion in Action – with the reason each one fits you.', 'Sette brevi domande. Un percorso di corsi PoliMi – corsi regolari, corsi online POK e Passion in Action – con il motivo per cui ognuno fa per te.'),
+      small: L('About two minutes. Nothing personal is stored.', 'Circa due minuti. Non salviamo dati personali.')
+    };
+  }
+}
+mountPage(Component);
+</script>
+</body>
+</html>
