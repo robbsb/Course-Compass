@@ -265,6 +265,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #6
       </section>
 
       <p style="margin: 0 auto; font-size: 13px; color: #5B6B80; max-width: 620px; text-align: center">{{t.disclaimer}}</p>
+      <p style="margin: -24px auto 0; font-size: 12px; color: #8A96A6; text-align: center">{{t.dataLine}}</p>
     </main>
 
     <sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
@@ -274,12 +275,16 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #6
           <h2 style="margin: 0; font-family: Manrope, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; color: #022D56">{{detail.t}}</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #F3F6FA; font-size: 13px; color: #5B6B80"><span style="display: inline-flex; gap: 8px; align-items: center"><span style="{{t.tagFact}}">{{t.fact}}</span>{{t.factLegend}}</span><span style="display: inline-flex; gap: 8px; align-items: center"><span style="{{t.tagEst}}">{{t.est}}</span>{{t.estLegend}}</span></div>
           <div class="dgrid" style="display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 10px 14px; align-items: baseline; font-size: 15px; color: #1A2533">
-            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dPage}}</span><span style="color: #2B44DA; font-weight: 700; text-decoration: underline">{{t.linkSoon}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dPage}}</span><span><sc-if value="{{detail.hasLink}}" hint-placeholder-val="{{ true }}"><a href="{{detail.link}}" target="_blank" rel="noopener" style="color: #2B44DA; font-weight: 700; text-decoration: underline">{{t.linkSoon}}</a></sc-if><sc-if value="{{detail.noLink}}" hint-placeholder-val="{{ false }}">{{t.noLink}}</sc-if></span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dAbout}}</span><span>{{detail.desc}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
             <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dWhere}}</span><span>{{detail.where}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
             <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dLang}}</span><span>{{detail.lang}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
-            <sc-if value="{{detail.hasWho}}" hint-placeholder-val="{{ false }}"><span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dWho}}</span><span>{{detail.who}}</span><span style="{{t.tagFact}}">{{t.fact}}</span></sc-if>
-            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dFormat}}</span><span>{{detail.format}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dCredits}}</span><span>{{detail.credits}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dFormat}}</span><span>{{detail.format}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dWho}}</span><span>{{detail.who}}</span><span style="{{t.tagFact}}">{{t.fact}}</span>
+            <sc-if value="{{detail.hasPre}}" hint-placeholder-val="{{ false }}"><span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dPre}}</span><span>{{detail.pre}}</span><span style="{{t.tagFact}}">{{t.fact}}</span></sc-if>
             <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dLevel}}</span><span>{{detail.level}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
+            <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dStyle}}</span><span>{{detail.style}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
             <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dSkills}}</span><span>{{detail.skills}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
             <span class="dlab" style="font-weight: 800; color: #5B6B80">{{t.dWhy}}</span><span>{{detail.why}}</span><span style="{{t.tagEst}}">{{t.est}}</span>
           </div>
@@ -295,114 +300,260 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #6
 <script src="runtime.js"></script>
 <script>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.idea = ''; let ui = 'en'; try { ui = window.localStorage.getItem('cc-ui') || 'en'; } catch (e) {} this.state = { ui, step: 1, skills: [], lvl: null, style: null, time: null, lang: null, goal: null, year: null, flipped: {}, detail: null, sent: false, copied: '' }; }
+  static get FILE() { return 'AI_Data_Course_Catalogue.xlsx'; }
+  constructor(p) {
+    super(p); this.idea = ''; let ui = 'en'; try { ui = window.localStorage.getItem('cc-ui') || 'en'; } catch (e) {}
+    this.cat = Component.toCatalogue(Component.builtIn()); this.src = 'built-in';
+    this.state = { ui, step: 1, skills: [], bg: [], lvl: null, style: null, time: null, lang: null, goal: null, year: null, flipped: {}, detail: null, sent: false, copied: '', catv: 0 };
+    this.loadCatalogue();
+  }
+  // ---- Course data: read AI_Data_Course_Catalogue.xlsx (same folder) straight in the browser.
+  // If the file cannot be read (e.g. page opened from disk), the built-in copy from build time is used.
+  static async readXlsx(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder();
+    let e = u8.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('Not an .xlsx file');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+    const files = {};
+    for (let i = 0; i < n; i++) {
+      const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      files[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+      p += 46 + nl + xl + cl;
+    }
+    const get = async (name) => {
+      const f = files[name]; if (!f) return null;
+      const s = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true);
+      const data = u8.subarray(s, s + f.size);
+      if (f.method === 0) return td.decode(data);
+      const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      return td.decode(out);
+    };
+    const xml = (s) => new DOMParser().parseFromString(s, 'application/xml');
+    const tags = (el, t) => Array.from(el.getElementsByTagNameNS('*', t));
+    const text = (el) => tags(el, 't').filter((t) => t.parentNode.localName !== 'rPh').map((t) => t.textContent).join('');
+    const shared = [];
+    const sst = await get('xl/sharedStrings.xml');
+    if (sst) tags(xml(sst), 'si').forEach((si) => shared.push(text(si)));
+    const rels = {};
+    tags(xml(await get('xl/_rels/workbook.xml.rels')), 'Relationship').forEach((r) => {
+      let t = r.getAttribute('Target'); t = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t; rels[r.getAttribute('Id')] = t;
+    });
+    const sheets = {};
+    for (const sh of tags(xml(await get('xl/workbook.xml')), 'sheet')) {
+      const rid = sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sh.getAttribute('r:id');
+      const src = await get(rels[rid]); if (!src) continue;
+      const rows = [];
+      tags(xml(src), 'row').forEach((row) => {
+        const ri = +row.getAttribute('r') - 1, out = [];
+        tags(row, 'c').forEach((c) => {
+          const ref = (c.getAttribute('r') || '').replace(/[0-9]/g, '');
+          let col = 0; for (const ch of ref) col = col * 26 + ch.charCodeAt(0) - 64;
+          const type = c.getAttribute('t'), v = tags(c, 'v')[0];
+          let val = type === 'inlineStr' ? text(c) : v ? v.textContent : '';
+          if (type === 's') val = shared[+val] || '';
+          out[(col || out.length + 1) - 1] = String(val).trim();
+        });
+        rows[ri >= 0 ? ri : rows.length] = Array.from(out, (x) => x || '');
+      });
+      sheets[sh.getAttribute('name')] = Array.from(rows, (r) => r || []);
+    }
+    return sheets;
+  }
+  // Turn the sheets into plain lists. Columns are found by their header text, so their order does not matter.
+  static toCatalogue(sheets) {
+    const names = Object.keys(sheets);
+    const find = (re) => names.find((k) => re.test(k));
+    const cs = sheets[find(/^courses$/i) || names.find((k) => (sheets[k] || []).some((r) => r.indexOf('Course title') >= 0))] || [];
+    const hi = cs.findIndex((r) => r.indexOf('Course title') >= 0);
+    const head = (cs[hi] || []).map((h) => String(h).trim());
+    const col = (re) => head.findIndex((h) => re.test(h));
+    const C = {
+      id: col(/^ID$/i), sel: col(/^Selection/i), t: col(/^Course title/i), code: col(/^Course code/i), prog: col(/^Degree programme/i),
+      aud: col(/^Audience/i), fmt: col(/^Format/i), choice: col(/^Choice status/i), time: col(/^Time commitment/i), cfu: col(/^CFU/i),
+      sem: col(/^Semester/i), lang: col(/^Language/i), campus: col(/^Campus/i), desc: col(/^Short description/i), pre: col(/^Prerequisites/i),
+      diff: col(/^Difficulty/i), orient: col(/^Practical orientation/i), bg: col(/^Required background/i), sk: col(/^Specific skills/i),
+      link: col(/^Official source/i)
+    };
+    const courses = [];
+    cs.slice(hi + 1).forEach((r) => {
+      const o = {}; Object.keys(C).forEach((k) => { o[k] = C[k] >= 0 ? String(r[C[k]] || '').trim() : ''; });
+      if (o.t && !/^(no|out|removed|excluded)/i.test(o.sel)) courses.push(o);
+    });
+    const tx = sheets[find(/skill/i)] || [];
+    const th = (tx[0] || []).map((h) => String(h));
+    const area = th.findIndex((h) => /compass/i.test(h));
+    const skills = tx.slice(1).filter((r) => r[0]).map((r) => [String(r[0]).trim(), String(r[1] || '').trim(), area >= 0 ? String(r[area] || '').trim() : '']);
+    const lv = sheets[find(/level/i)] || [];
+    const bi = lv.findIndex((r) => /^required background/i.test(String(r[0] || '')));
+    const bg = bi < 0 ? [] : lv.slice(bi + 1).filter((r) => r[0]).map((r) => [String(r[0]).trim(), String(r[1] || '').trim()]);
+    return { courses, skills, bg };
+  }
+  async loadCatalogue() {
+    try {
+      const res = await fetch(Component.FILE + '?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+      const cat = Component.toCatalogue(await Component.readXlsx(await res.arrayBuffer()));
+      if (!cat.courses.length) throw new Error('no courses found in the Courses sheet');
+      this.cat = cat; this.src = 'file';
+      this.setState({ catv: (this.state.catv || 0) + 1 });
+    } catch (err) {
+      if (window.console) console.info('Course Compass: using the built-in course list (' + err.message + ')');
+    }
+  }
+
+  static builtIn() { return {"Courses": [["ID", "Selection (team)", "Course title", "Course code", "Degree programme", "Audience / level of programme", "Format", "Choice status", "Time commitment", "CFU", "Semester / period", "Language", "Campus", "Short description (paraphrased)", "Prerequisites (official)", "Difficulty level (team)", "Practical orientation (team)", "Required background (team)", "Specific skills (team)", "Official source"], ["AID-01", "Selected", "Machine Learning", "097683", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Milano Leonardo", "Theory and methods for building programs that learn from data: supervised learning, model selection and reinforcement learning.", "Basics of statistics, linear algebra, calculus and optimization", "Intermediate", "Theory", "maths & statistics", "Machine learning; Statistics & maths for AI", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=097683&lang=EN&semestre=2&idGruppo=5601&idRiga=342503"], ["AID-02", "Selected", "Artificial Neural Networks and Deep Learning", "054307", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "From feedforward and recurrent networks to modern deep models (CNN, LSTM, autoencoders), with theory and practical skills to apply deep learning to engineering problems.", "Basic calculus, linear algebra and statistics (derivatives, maximum likelihood)", "Intermediate", "Balanced (theory + lab)", "maths & statistics", "Deep learning; Machine learning; Computer vision", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=054307&lang=EN&semestre=1&idGruppo=5602&idRiga=342530"], ["AID-03", "Selected", "Foundations of Artificial Intelligence", "056889", "MSc Computer Science and Engineering (programme 542)", "MSc; also BSc year 3 elective", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Introduction to classical AI: problem solving by search, logic and reasoning, automated planning, plus the history and philosophy of AI.", "Programming, software engineering, databases, computability/complexity, propositional logic", "Introductory (within MSc)", "Theory", "programming; computer science", "AI foundations & reasoning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=056889&lang=EN&semestre=1&idGruppo=5601&idRiga=342491"], ["AID-04", "Reserve", "Uncertainty in Artificial Intelligence", "056890", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Soft-computing approaches to model reality under uncertainty: fuzzy systems, genetic algorithms and Bayesian networks, with applied case studies.", "None specific (official syllabus)", "Introductory (within MSc)", "Balanced (theory + team exercises)", "None", "AI foundations & reasoning; Statistics & maths for AI", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=056890&lang=EN&semestre=1&idGruppo=5601&idRiga=342505"], ["AID-05", "Reserve", "Data Mining", "056892", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "The main algorithms for extracting useful knowledge from data and the stages of a typical data-mining process.", "Basic statistics, programming, databases, computer architecture", "Intermediate", "Theory", "programming; databases", "Data analysis & mining; Machine learning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=056892&lang=EN&semestre=1&idGruppo=5602&idRiga=342523"], ["AID-06", "Selected", "Natural Language Processing", "088946", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Milano Leonardo", "Methods to analyse and generate written and spoken language, from classic text representations to transformers and large language models, with hands-on sessions.", "ML/DL and basic Python useful but not required", "Intermediate", "Balanced (theory + group project)", "None", "NLP & language AI; Deep learning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=088946&lang=EN&semestre=2&idGruppo=5602&idRiga=342526"], ["AID-07", "Reserve", "Recommender Systems", "052534", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Main approaches and algorithms for recommender systems (collaborative and content-based) and how to evaluate them, with a team competition.", "Probability/statistics, linear algebra; Machine Learning and Data Mining; strong programming for the competition", "Advanced", "Hands-on (competition / project)", "maths & statistics; machine learning; programming", "Recommender & search systems; Machine learning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=052534&lang=EN&semestre=1&idGruppo=5602&idRiga=342528"], ["AID-08", "Reserve", "Image Analysis and Computer Vision", "099993", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Image formation and analysis methods to reconstruct and understand 3D scenes from images, with an optional project.", "Physics, calculus, algebra, geometry, programming and algorithms", "Advanced", "Balanced (theory + optional project)", "maths & statistics; programming", "Computer vision; Statistics & maths for AI", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=099993&lang=EN&semestre=1&idGruppo=5602&idRiga=342527"], ["AID-09", "Reserve", "Systems and Methods for Big and Unstructured Data", "056901", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Storing and managing big data at scale: scalability and distribution principles and NoSQL systems for unstructured data, with a group project.", "Programming, distributed systems, relational databases and SQL; basic Python advised", "Intermediate", "Balanced (theory + group project)", "programming; databases", "Data engineering & big data", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=056901&lang=EN&semestre=1&idGruppo=5602&idRiga=342534"], ["AID-10", "Reserve", "Streaming Data Analytics", "056895", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Designing and analysing data in motion: event streams, time series and streaming machine learning on cloud big-data platforms.", "Basics of databases and SQL", "Intermediate", "Hands-on (practical exercises)", "databases", "Data engineering & big data; Machine learning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=056895&lang=EN&semestre=1&idGruppo=5602&idRiga=342529"], ["AID-11", "Reserve", "Data and Information Quality", "056490", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Concepts, models and techniques to assess and improve the quality of data coming from databases, logs, social media and sensors.", "Database design principles", "Introductory (within MSc)", "Balanced (theory + project)", "databases", "Data quality & governance; Data analysis & mining", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=056490&lang=EN&semestre=1&idGruppo=5602&idRiga=342536"], ["AID-12", "Reserve", "Web and Data Science", "063500", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "End-to-end data science on web data: collection, analysis, predictive modelling and communication, plus modern search (vector DBs, knowledge graphs, RAG) and AI agents.", "Data structures, algorithms, databases/SQL; Python and statistics advised; ML recommended, not required", "Intermediate", "Hands-on (team project)", "programming; databases", "Data analysis & mining; Recommender & search systems; Data engineering & big data", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=063500&lang=EN&semestre=1&idGruppo=5602&idRiga=342546"], ["AID-13", "Selected", "Computer Ethics", "097677", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Leonardo", "Ethical, social and professional issues raised by ICT and AI: responsibility, ethics in technology design, privacy and surveillance.", "None", "Introductory (within MSc)", "Discussion-based (no coding)", "None", "AI ethics & society", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=097677&lang=EN&semestre=1&idGruppo=5599&idRiga=342480"], ["AID-14", "Reserve", "Embedded and Edge Artificial Intelligence", "063496", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Milano Leonardo", "Designing, optimising and deploying AI models on resource-constrained devices such as microcontrollers and edge hardware.", "Basics of embedded architectures and of machine/deep learning", "Advanced", "Hands-on (lab + project)", "embedded systems; machine learning", "Edge & embedded AI; Deep learning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=063496&lang=EN&semestre=2&idGruppo=5602&idRiga=342547"], ["AID-15", "Reserve", "Robotics", "089013", "MSc Computer Science and Engineering (programme 542)", "MSc; also BSc year 3 elective", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Milano Leonardo", "How mobile robots are modelled, perceive their environment and navigate, with simulation-based programming in ROS.", "Solid programming skills (object-oriented; course uses ROS)", "Intermediate", "Hands-on (lab + optional project)", "programming", "Robotics & autonomous systems; AI foundations & reasoning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2A&codDescr=089013&lang=EN&semestre=2&idGruppo=5602&idRiga=342512"], ["AID-16", "Reserve", "Advanced Deep Learning", "063392", "MSc Computer Science and Engineering (programme 542)", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Milano Leonardo", "Deep learning beyond the basics: transformers, learning with little supervision, generative models and deep learning on graphs and 3D data.", "Prior Machine Learning and introductory deep learning courses (NNs, CNNs, RNNs); calculus, linear algebra, statistics", "Advanced", "Balanced (theory + group coding homework)", "maths & statistics; machine learning", "Deep learning; Computer vision", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=542&k_indir=T2I&codDescr=063392&lang=EN&semestre=2&idGruppo=5679&idRiga=345079"], ["AID-17", "Reserve", "Python Programming with Fundamentals of Data Science and AI", "PiA", "Passion in Action (proposed by Biomedical Engineering)", "Open to all students", "Passion in Action", "Extra-curricular (optional)", "Short (19h in person, 1 CFU)", "1", "Oct-Dec (2025 edition)", "Italian / English", "Milano Citt\u00e0 Studi", "Beginner-friendly evening course: Python from scratch, the core data-science toolkit and a first deep-learning model, ending with a small project.", "None", "Beginner", "Hands-on (lab + project)", "None", "Programming for data & AI; Deep learning", "https://www.polimi.it/en/corsi/passion-in-action/detail/programmazione-python-con-fondamenti-di-data-science-e-intelligenza-artificiale"], ["AID-18", "Reserve", "Data Science & AI Engineer Academy", "PiA", "Passion in Action (Career Service + DEIB)", "MSc students (CS, Telecom, Math, Management Eng., EIT Digital)", "Passion in Action", "Extra-curricular (optional)", "Short (16h in person, 1 CFU)", "1", "Oct-Jan (2024/25 edition)", "English", "Milano Leonardo / online", "Industry-led academy with company partners (Intesa Sanpaolo, Reply) on data-science and AI engineering tools, delivery practices and careers.", "Enrolled in an eligible MSc; CV required", "Intermediate", "Industry / workshop", "None", "Data engineering & big data; Career & industry practice", "https://www.polimi.it/en/corsi/passion-in-action/detail/data-science-amp-ai-engineer-academy"], ["AID-19", "Selected", "Business Data Analytics", "053429", "BSc Management and Production Engineering (programme 394), Bovisa", "BSc (year 3)", "Curricular course (integrated, 2 modules)", "Elective", "Full semester course (10 CFU ~ 250h study)", "10", "Sem 2", "English", "Milano Bovisa", "Bachelor-level introduction to statistical and machine learning for business data in R, then causal inference and network analysis.", "Basic probability, statistics and calculus", "Beginner", "Balanced (lectures + lab)", "maths & statistics", "Data analysis & mining; Machine learning; Statistics & maths for AI; AI for business & management", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=394&k_indir=PND&codDescr=053429&lang=EN&semestre=2&anno_corso=3&idItemOfferta=185665&idRiga=356804&caricaOffertaComune=true"], ["AID-20", "Reserve", "Marketing Analytics", "057027", "MSc Management Engineering (programme 552) - Analytics for Business track", "MSc (year 2)", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Bovisa", "Advanced analytics for data-driven marketing: each method is introduced from a marketing problem, applied in exercises and linked to company practice.", "Solid statistics useful; basic R/Python (or SPSS/Stata) helpful, catch-up material provided", "Intermediate", "Balanced (theory + group project)", "None", "AI for business & management; Data analysis & mining", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=552&k_indir=AFB&codDescr=057027&lang=EN&semestre=1&anno_corso=2&idItemOfferta=182859&idRiga=348020&caricaOffertaComune=true"], ["AID-21", "Reserve", "Analytics for Business Lab", "057054", "MSc Management Engineering (programme 552) - Analytics for Business track", "MSc (year 2)", "Curricular course (integrated, 2 modules)", "Compulsory only", "Full semester course (10 CFU ~ 250h study)", "10", "Sem 2", "English", "Milano Bovisa", "Capstone lab where teams solve real business-analytics problems on company datasets and present results to the companies.", "Solid statistics, basic R/Python; Applied Statistics and Marketing Analytics listed as prerequisites", "Advanced", "Hands-on (real company project)", "maths & statistics", "AI for business & management; Data analysis & mining; Career & industry practice", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=552&k_indir=AFB&codDescr=057054&lang=EN&semestre=2&anno_corso=2&idItemOfferta=182858&idRiga=348018&caricaOffertaComune=true"], ["AID-22", "Selected", "Machine Learning (Management Engineering)", "058324", "MSc Management Engineering (programme 552) - suggested for Analytics for Business, also free elective", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Bovisa", "Overview of machine-learning and pattern-recognition techniques for a management audience, with Python applications in marketing, text mining and fraud detection.", "Good background in probability, linear algebra and calculus; some programming experience", "Introductory (within MSc)", "Theory", "maths & statistics", "Machine learning; Data analysis & mining; AI for business & management", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=552&k_indir=AFB&codDescr=058324&lang=EN&semestre=1&idGruppo=5764&idRiga=348031&caricaOffertaComune=true"], ["AID-23", "Selected", "Artificial Intelligence and Robotics", "064253", "MSc Management Engineering (programme 552) - free elective", "MSc", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Bovisa", "Machine-learning tools and robotics basics, focused on applying AI to industrial, collaborative and humanoid robots.", "No specific prerequisites beyond basic calculus and linear algebra", "Introductory (within MSc)", "Balanced (lectures + lab)", "maths & statistics", "Robotics & autonomous systems; Machine learning; AI for business & management", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=552&k_indir=AFB&codDescr=064253&lang=EN&semestre=1&idGruppo=5622&idRiga=348396&caricaOffertaComune=true"], ["AID-24", "Selected", "Applied Statistics", "052498", "MSc Mathematical Engineering (programme 553) - Statistical Learning track (MST)", "MSc (year 1)", "Curricular course", "Compulsory in one track, elective elsewhere", "Full semester course (10 CFU ~ 250h study)", "10", "Sem 2", "English", "Milano Leonardo", "Trains applied data scientists for multivariate data: choosing, running and interpreting statistical methods in R, and knowing their limits.", "Solid probability and statistics course required; intro inferential statistics recommended", "Intermediate", "Balanced (lectures + lab + project)", "maths & statistics", "Statistics & maths for AI; Data analysis & mining", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=553&k_indir=MST&codDescr=052498&lang=EN&semestre=2&anno_corso=1&idItemOfferta=182871&idRiga=348064&caricaOffertaComune=true"], ["AID-25", "Reserve", "Bayesian Statistics", "052502", "MSc Mathematical Engineering (programme 553)", "MSc", "Curricular course", "Elective", "Full semester course (8 CFU ~ 200h study)", "8", "Sem 1", "English", "Milano Leonardo", "Model-based statistics: updating prior beliefs with data via simulation (MCMC) and modelling engineering problems in R, JAGS, Stan or Python.", "Statistical inference basics, conditional probability and expectation", "Advanced", "Balanced (theory + group project)", "maths & statistics", "Statistics & maths for AI", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=553&k_indir=MST&codDescr=052502&lang=EN&semestre=1&idGruppo=5632&idRiga=343353&caricaOffertaComune=true"], ["AID-26", "Reserve", "Final Synthesis Design Studio (Sect. 3, DensityDesign)", "052799", "MSc Communication Design (programme 1024, School of Design)", "MSc (year 2)", "Design studio (lab course)", "Required choice, programme only", "Full semester course (18 CFU ~ 450h study)", "18", "Sem 1", "English", "Milano Bovisa", "Data visualisation and information design studio: from diagrams, to collecting online-platform data to study social phenomena, to publishing it as digital archives.", "First-year studios of the Communication Design MSc must be passed", "Intermediate", "Studio (project-based)", "communication design studio", "Data visualization & communication", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=19&k_corso_la=1024&k_indir=C_2&codDescr=052799&lang=EN&semestre=1&anno_corso=2&idItemOfferta=183869&idRiga=350682&caricaOffertaComune=true"], ["AID-27", "Selected", "Computational Visual Design: Algorithmic, Generative and AI-Based Design Practices", "063862", "MSc Communication Design (programme 1024; also other Design MSc)", "MSc (year 1)", "Curricular course (integrated)", "Elective", "Full semester course (6 CFU ~ 150h study)", "6", "Sem 2", "English", "Milano Bovisa", "Design as rule-based, generative systems: creative coding and the basics of generative AI, ending with a working prototype.", "Basic JavaScript (catch-up material provided)", "Beginner", "Balanced (lectures + project)", "None", "Data visualization & communication; Deep learning", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=19&k_corso_la=1024&k_indir=C_1&codDescr=063862&lang=EN&semestre=2&anno_corso=1&idItemOfferta=183868&idRiga=350679&caricaOffertaComune=true"], ["AID-28", "Reserve", "Emerging Technologies and Societal Challenges", "055807", "MSc Management Engineering (programme 552) - free elective", "MSc (elective)", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Milano Bovisa", "Sociology of technology applied to the ethical and social impact of emerging technologies, with AI as one of several case studies.", "None", "Beginner", "Discussion-based (no coding)", "None", "AI ethics & society", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&k_cf=225&k_corso_la=552&k_indir=AFB&codDescr=055807&lang=EN&semestre=2&idGruppo=5622&idRiga=343108&caricaOffertaComune=true"], ["AID-29", "Selected", "AI Redefining Creativity in Business", "065002", "MSc Design programmes (School of Design): offered in 7 programmes (1023-1029)", "MSc (year 1 or 2)", "Curricular course", "Elective", "Full semester course (6 CFU ~ 150h study)", "6", "Sem 2", "English", "Milano Bovisa", "Project course where design students envision and prototype AI-native products, services and business models, from AI-maturity assessment to a business case.", "None stated", "Beginner", "Hands-on (project / studio)", "None", "AI for business & management; Career & industry practice", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&lang=EN&k_corso_la=1024&k_indir=***&idItemOfferta=183868&idRiga=362699&codDescr=065002&semestre=2"], ["AID-30", "Selected", "Artificial Intelligence and Socio-Economic Transformations", "059709", "MSc Interior and Spatial Design (1028) and Product Service System Design (1029); as 059518 in Architecture MSc (1015) and BSc Architectural Design (1031)", "MSc (year 2); also BSc year 3 (Architecture, as 059518)", "Curricular course", "Elective", "Full semester course (6 CFU ~ 150h study)", "6", "Sem 2", "English", "Milano Bovisa (059518: Milano Leonardo)", "Economics course on how AI and 4.0 technologies transform work, firms, cities and regions, with a focus on Europe; taught through debates, essays and group work.", "None stated", "Beginner", "Discussion-based (debates, essays)", "None", "AI ethics & society; AI for business & management", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&lang=EN&k_corso_la=1029&k_indir=***&idItemOfferta=183836&idRiga=350607&codDescr=059709&semestre=2"], ["AID-31", "Selected", "Machine Learning for Mechanical Systems", "062119", "MSc Mechanical Engineering (554) and Energy Engineering (546), Bovisa", "MSc (year 2)", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Milano Bovisa", "Machine learning applied to modelling, monitoring, optimisation and control of mechanical systems, with exercises in MATLAB and Python/PyTorch.", "MATLAB; kinematics/dynamics of mechanical systems; basics of control theory; signal processing", "Intermediate", "Balanced (lectures + project)", "mechanical engineering; maths & statistics", "Machine learning; Deep learning; Robotics & autonomous systems", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&lang=EN&k_corso_la=554&k_indir=CM5&idItemOfferta=182612&idRiga=359419&codDescr=062119&semestre=1"], ["AID-32", "Selected", "Human Health and Environment Data Science Laboratory", "059141", "MSc Environmental and Land Planning Engineering (513), Management Engineering (552), Biomedical Engineering (1077)", "MSc (year 2)", "Curricular course (integrated, 2 modules)", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Milano Leonardo", "Lab on collecting, analysing and visualising geo-referenced environmental and health data in Python to support public-health decisions, including air-pollution modelling.", "Basic statistics", "Introductory (within MSc)", "Hands-on (lab + project)", "maths & statistics", "Data analysis & mining; Data visualization & communication; Programming for data & AI", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&lang=EN&k_corso_la=552&k_indir=AFB&idItemOfferta=182860&idGruppo=5624&idRiga=362657&codDescr=059141&semestre=2"], ["AID-33", "Selected", "Sport Strategies and Data Science", "062348", "MSc Mechanical Engineering, Lecco campus (555) and Biomedical Engineering (1077)", "MSc (year 1 or 2)", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 1", "English", "Lecco / Milano Leonardo", "From machine-learning basics to sports analytics: neural networks, computer vision and spatio-temporal analysis of sports and wearable data, ending with a hackathon and project.", "None stated", "Introductory (within MSc)", "Hands-on (hackathon + project)", "None", "Machine learning; Deep learning; Data analysis & mining", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&lang=EN&k_corso_la=1077&k_indir=BIF&idItemOfferta=186925&idGruppo=6033&idRiga=360395&codDescr=062348&semestre=1"], ["AID-34", "Reserve", "From Large Language Models to Agentic AI: What Does It All Mean for Research?", "065224", "MSc Computer Science and Engineering (programme 542), group DOT, tracks T2A and T2I", "MSc (year 1 or 2)", "Curricular course", "Elective", "Full semester course (5 CFU ~ 125h study)", "5", "Sem 2", "English", "Not stated on the study plan", "Short course on LLMs and AI agents: how agents reason, plan, use tools and retrieve information, how to build and evaluate them, and how to use them safely.", "Not stated (no syllabus yet)", "Introductory (within MSc)", "Balanced (lectures, practical activities, seminars)", "None", "NLP & language AI; AI ethics & society", "https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&lang=EN&k_corso_la=542&k_indir=T2I&idItemOfferta=181725&idGruppo=5604&idRiga=363391&codDescr=065224&semestre=2"], ["AID-35", "Selected", "Artificial Intelligence: An Overview (MOOC)", "POK-134", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~10h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Non-technical introduction to what AI is, where it comes from, today's research areas and how Italy and Europe approach it.", "None (non-technical)", "Beginner", "Self-paced online", "None", "AI foundations & reasoning; AI for business & management", "https://www.pok.polimi.it/course/view.php?id=134"], ["AID-36", "Selected", "Machine Learning (MOOC)", "POK-53", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~8h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Short self-paced introduction to the main machine-learning ideas, from the instructor of Polimi's MSc Machine Learning course.", "None; basic statistics helps", "Beginner", "Self-paced online", "None", "Machine learning", "https://www.pok.polimi.it/course/view.php?id=53"], ["AID-37", "Selected", "Ethics of Artificial Intelligence (MOOC)", "POK-202", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~8h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Self-paced course on the ethical questions raised by AI and how to reason about responsible, trustworthy systems through case studies.", "None; general AI knowledge helps", "Beginner", "Self-paced online", "None", "AI ethics & society", "https://www.pok.polimi.it/course/view.php?id=202"], ["AID-38", "Reserve", "Artificial Intelligence and Legal Issues (MOOC)", "POK-133", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~8h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Overview of the legal side of designing and using AI: liability, intellectual property, fundamental rights and the EU AI Act.", "None", "Beginner", "Self-paced online", "None", "AI ethics & society; AI for business & management", "https://www.pok.polimi.it/course/view.php?id=133"], ["AID-39", "Selected", "Computer Vision (MOOC)", "POK-347", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~5h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Short introduction to how computers represent, process and interpret images, from geometry-based methods to deep learning for visual recognition.", "Basic maths and general familiarity with computing", "Beginner", "Self-paced online", "None", "Computer vision; Deep learning", "https://www.pok.polimi.it/course/view.php?id=347"], ["AID-40", "Reserve", "Technologies and Platforms for Artificial Intelligence (MOOC)", "POK-9", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~8h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Overview of the hardware (from IoT devices to data centres) and the software platforms and frameworks used to build machine- and deep-learning applications.", "None formal; aimed at technical staff developing or adopting AI solutions", "Beginner", "Self-paced online", "None", "Edge & embedded AI; Data engineering & big data", "https://www.pok.polimi.it/course/view.php?id=9"], ["AID-41", "Reserve", "Computational Science & Computational Learning with Python and MATLAB (MOOC)", "POK-263", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~30h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Hands-on, problem-based course from Polimi's MOX lab combining mathematical modelling, numerical simulation and data-driven methods in Python and MATLAB.", "Basic calculus and linear algebra", "Intermediate", "Self-paced online (hands-on projects)", "maths & statistics", "Statistics & maths for AI; Programming for data & AI; Machine learning", "https://www.pok.polimi.it/course/view.php?id=263"], ["AID-42", "Selected", "Decode Data: a Hands-on Journey to Data Literacy (MOOC)", "POK-338", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~150h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Beginner course on reading, cleaning, visualising and interpreting data with Python, starting from zero programming and statistics.", "None (Python and statistics introduced from scratch)", "Beginner", "Self-paced online (hands-on)", "None", "Programming for data & AI; Data analysis & mining; Data visualization & communication", "https://www.pok.polimi.it/course/view.php?id=338"], ["AID-43", "Selected", "Data, Algorithms, and Ethical Challenges: Exploring the AI Revolution in Medicine (MOOC)", "POK-177", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~12h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "Introductory, non-technical course on how data and AI are changing medicine and healthcare, with real applications and their ethical challenges.", "None (introductory; basic medical terms help)", "Beginner", "Self-paced online", "None", "AI ethics & society; AI foundations & reasoning", "https://www.pok.polimi.it/course/view.php?id=177"], ["AID-44", "Selected", "Coding - il linguaggio nascosto delle cose (MOOC)", "POK-137", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~8h, no deadlines)", "0", "Self-paced, any time", "Italian", "Online", "Very short first taste of coding for complete beginners: a few lines of JavaScript in the browser to edit images and create melodies, showing that information can be described with numbers.", "None", "Beginner", "Self-paced online (hands-on)", "None", "Programming for data & AI", "https://www.pok.polimi.it/course/view.php?id=137"], ["AID-45", "Selected", "Generative AI: from Fundamentals to Business Applications (MOOC)", "POK-259", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~50h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "How generative AI and large language models work, real business applications, and how a company turns an AI idea into a working system for users and customers.", "None", "Beginner", "Self-paced online", "None", "NLP & language AI; AI for business & management", "https://www.pok.polimi.it/course/view.php?id=259"], ["AID-46", "Reserve", "Artificial Intelligence for Business: From Idea to Implementation (MOOC)", "POK-333", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~50h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "For non-technical professionals: how to evaluate AI technologies, scope and adopt AI responsibly, and set up governance so AI projects deliver value.", "None", "Beginner", "Self-paced online", "None", "AI for business & management; AI ethics & society", "https://www.pok.polimi.it/course/view.php?id=333"], ["AID-47", "Reserve", "Artificial Intelligence Fundamentals: a Managerial Perspective (MOOC)", "POK-182", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~50h, no deadlines)", "0", "Self-paced, any time", "English", "Online", "For future managers who work alongside technical teams: how AI works, how an AI system is developed, and what adopting it means for a company.", "None", "Beginner", "Self-paced online", "None", "AI for business & management; Machine learning; Data quality & governance", "https://www.pok.polimi.it/course/view.php?id=182"], ["AID-48", "Reserve", "Deepfakes e diritti della personalit\u00e0 nell'era digitale (MOOC)", "POK-243", "POK - Polimi Open Knowledge (MOOC platform)", "Anyone (open online)", "MOOC", "Open online (anyone)", "Self-paced online (~16h, no deadlines)", "0", "Self-paced, any time", "Italian", "Online", "Legal and ethical view of deepfakes: how generative AI manipulates image, voice and identity, and how European and national law respond.", "Basic knowledge of private law", "Introductory (within MSc)", "Self-paced online", "None", "AI ethics & society", "https://www.pok.polimi.it/course/view.php?id=243"], ["AID-49", "Selected", "Bovisa Citizen Experience: AI for Designing Better Neighbourhoods", "PiA", "Passion in Action (extra-curricular)", "Polimi students (see prerequisites)", "Passion in Action", "Extra-curricular (optional)", "Short (6h in person, 3 CFU)", "3", "Dec 2026 - Feb 2027 (current edition)", "English / Italian", "Milano Bovisa", "Students map the Bovisa neighbourhood with an app and a 'Sentiment of a City' platform, then use generative AI to turn residents' feedback into design concepts.", "Students of MSc Interior and Spatial Design or Product Service System Design; interest in generative AI for design", "Beginner", "Hands-on (fieldwork + mentorship)", "interior / PSSD design student", "AI for business & management; Data visualization & communication", "https://www.polimi.it/en/corsi/passion-in-action/detail/bovisa-citizen-experience"], ["AID-50", "Reserve", "The Creative Science Behind Student's Life: Improve Your Student Life with LLMs", "PiA", "Passion in Action (extra-curricular)", "Polimi students (see prerequisites)", "Passion in Action", "Extra-curricular (optional)", "Short (10h in person, 2 CFU)", "2", "Oct 2025 edition (recurring)", "English / Italian", "Milano Citt\u00e0 Studi", "Creative challenge: use multimodal language models to prototype a tool (site, app or demo) that solves a real problem of student life.", "None stated; looks for creative, independent students rather than experts", "Beginner", "Hands-on (challenge / prototype)", "None", "NLP & language AI; Programming for data & AI", "https://www.polimi.it/en/corsi/passion-in-action/detail/the-creative-science-behind-student39s-life-on-how-to-improve-your-student39s-life-with-llm-1"], ["AID-51", "Reserve", "Graph Machine Learning Course", "PiA", "Passion in Action (extra-curricular)", "Polimi students (see prerequisites)", "Passion in Action", "Extra-curricular (optional)", "Short (8h in person, 2 CFU)", "2", "Spring 2026 edition (recurring)", "English / Italian", "Milano Citt\u00e0 Studi", "Short course on machine learning over graphs (graph neural networks), with Python labs on biological and social networks and a final challenge.", "None stated", "Intermediate", "Hands-on (lab + challenge)", "None", "Deep learning; Data analysis & mining", "https://www.polimi.it/en/corsi/passion-in-action/detail/graph-machine-learning-course-1"], ["AID-52", "Selected", "Ideate, Invent, Innovate: from Ideas to Prototypes - Steps toward a Smarter Campus", "PiA", "Passion in Action (extra-curricular)", "Polimi students (see prerequisites)", "Passion in Action", "Extra-curricular (optional)", "Short (24h in person, 2 CFU)", "2", "Nov 2026 - Jan 2027 (current edition)", "English / Italian", "Milano Citt\u00e0 Studi", "Hands-on lab where teams instrument the campus with sensors and run machine-learning models on board an Arduino, ending with a demo day.", "None stated", "Beginner", "Hands-on (lab + prototype)", "None", "Edge & embedded AI; Machine learning", "https://www.polimi.it/en/corsi/passion-in-action/detail/ideate-invent-innovate-from-ideas-to-prototypes-steps-toward-a-smarter-campus-1"], ["AID-53", "Reserve", "Designing Intelligent Experiences: Industry Talks from Research to Real-World Applications", "PiA", "Passion in Action (extra-curricular)", "Polimi students (see prerequisites)", "Passion in Action", "Extra-curricular (optional)", "Short (2h in person, 1 CFU)", "1", "Jun 2026 edition", "English", "Milano Bovisa", "Industry talks on AI, experience design and human-machine interaction, followed by Q&A and a short practical activity.", "Students of the Schools of Design and of Industrial and Information Engineering; no specific prerequisites", "Beginner", "Industry / talks", "None", "Career & industry practice; Data visualization & communication", "https://www.polimi.it/en/corsi/passion-in-action/detail/designing-intelligent-experiences-industry-talks-from-research-to-real-world-applications"], ["AID-54", "Reserve", "AI-Based Forecasting of Complex Time Series (hands-on tutorial)", "PiA", "Passion in Action (extra-curricular)", "Polimi students (see prerequisites)", "Passion in Action", "Extra-curricular (optional)", "Short (28h in person, 2 CFU)", "2", "Spring 2026 edition", "English", "Online / Milano Citt\u00e0 Studi", "Tutorial-style mini-course on building and testing neural-network models that forecast complex oscillating time series.", "No specific knowledge required; dynamical systems and MATLAB/Python useful", "Intermediate", "Hands-on (tutorial + lab)", "None", "Machine learning; Deep learning", "https://www.polimi.it/en/corsi/passion-in-action/detail/ai-based-forecasting-of-complex-timeseries-a-tutorial-with-hands-on-artificial-and-real-world-data"], ["AID-55", "Reserve", "Artificial Intelligence for the Earth: Geospatial Foundation Models", "PiA", "Passion in Action (extra-curricular)", "Polimi students (see prerequisites)", "Passion in Action", "Extra-curricular (optional)", "Short (16h in person, 2 CFU)", "2", "Autumn 2025 edition", "English", "Milano Citt\u00e0 Studi", "Theory and hands-on use of foundation models for satellite imagery (NASA-IBM Prithvi, ESA-IBM TerraMind) for environmental monitoring.", "Python and machine-learning fundamentals", "Intermediate", "Hands-on (project lab)", "programming; machine learning", "Deep learning; Computer vision", "https://www.polimi.it/en/corsi/passion-in-action/detail/artificial-intelligence-for-the-earth-geospatial-foundation-models"]], "Skills taxonomy": [["Skill", "Meaning", "# Selected options tagged"], ["AI foundations & reasoning", "Search, logic, planning, uncertainty, classic AI", ""], ["Machine learning", "Supervised / unsupervised / reinforcement learning methods", ""], ["Deep learning", "Neural networks, CNNs, transformers", ""], ["NLP & language AI", "Text, speech, large language models", ""], ["Computer vision", "Image analysis, 3D vision", ""], ["Robotics & autonomous systems", "Perception, navigation, control of robots", ""], ["Edge & embedded AI", "AI on devices / IoT hardware", ""], ["Recommender & search systems", "Recommendation, information retrieval, RAG", ""], ["Data analysis & mining", "Extracting insight and patterns from data", ""], ["Data engineering & big data", "Storing, moving and processing data at scale", ""], ["Data quality & governance", "Cleaning, profiling, managing data responsibly", ""], ["Statistics & maths for AI", "Probability, statistics, modelling foundations", ""], ["Data visualization & communication", "Presenting data visually / to stakeholders", ""], ["AI for business & management", "Using data/AI for decisions, strategy, processes", ""], ["AI ethics & society", "Responsibility, privacy, law, social impact", ""], ["Programming for data & AI", "Python and tooling for beginners", ""], ["Career & industry practice", "Industry-led, career-oriented activities", ""]], "Levels & orientation": [["Difficulty level", "Rule we applied"], ["Beginner", "No technical prerequisites; open to any student"], ["Introductory (within MSc)", "Entry course of its programme; few specific prerequisites"], ["Intermediate", "Needs maths/stats and programming basics typical of an engineering BSc"], ["Advanced", "Builds on other AI/ML courses or strong specialised background"], ["", ""], ["Practical orientation", "Rule we applied (from official workload/assessment)"], ["Theory", "Mostly lectures + written exam; no lab or project hours"], ["Balanced (...)", "Lectures plus a project, lab or exercises worth part of the grade"], ["Hands-on (...)", "Lab, competition or project is central to the course"], ["Discussion-based / Studio / Industry", "Non-technical formats: debate, design studio, company workshops"], ["", ""], ["Required background tag", "Meaning (only hard prerequisites are tagged; a course is recommended only if the student has all its tags)"], ["maths & statistics", "Calculus, linear algebra, probability/statistics at engineering-BSc level"], ["programming", "Solid programming (beyond a first course): algorithms, OOP, a real project"], ["databases", "Relational databases and SQL"], ["computer science", "CS fundamentals: logic, computability/complexity, software engineering"], ["machine learning", "A previous machine-learning or deep-learning course"], ["embedded systems", "Embedded/computer architectures"], ["mechanical engineering", "Dynamics of mechanical systems, control theory, MATLAB"], ["communication design studio", "First-year studios of the Communication Design MSc"], ["interior / PSSD design student", "Enrolled in MSc Interior & Spatial Design or Product Service System Design"]]}; }
   renderVals() {
     const S = this.state, set = (o) => this.setState(o);
     const it = S.ui === 'it', L = (en, itv) => (it ? itv : en);
     const setUi = (v) => { try { window.localStorage.setItem('cc-ui', v); } catch (e) {} set({ ui: v }); };
-    const LEVELS = it ? ['Base', 'Intermedio', 'Avanzato'] : ['Beginner', 'Some experience', 'Experienced'];
+    const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    const SKIT = {
+      'AI foundations & reasoning': ['Fondamenti di IA e ragionamento', 'Ricerca, logica, pianificazione, incertezza, IA classica'],
+      'Machine learning': ['Machine learning', 'Apprendimento supervisionato, non supervisionato e per rinforzo'],
+      'Deep learning': ['Deep learning', 'Reti neurali, CNN, transformer'],
+      'NLP & language AI': ['NLP e IA del linguaggio', 'Testo, voce, grandi modelli linguistici'],
+      'Computer vision': ['Computer vision', 'Analisi di immagini, visione 3D'],
+      'Robotics & autonomous systems': ['Robotica e sistemi autonomi', 'Percezione, navigazione e controllo dei robot'],
+      'Edge & embedded AI': ['IA edge ed embedded', 'IA su dispositivi e hardware IoT'],
+      'Recommender & search systems': ['Sistemi di raccomandazione e ricerca', 'Raccomandazioni, information retrieval, RAG'],
+      'Data analysis & mining': ['Analisi e mining dei dati', 'Ricavare informazioni e pattern dai dati'],
+      'Data engineering & big data': ['Data engineering e big data', 'Archiviare, spostare ed elaborare dati su larga scala'],
+      'Data quality & governance': ['Qualità e governance dei dati', 'Pulire, profilare e gestire i dati in modo responsabile'],
+      'Statistics & maths for AI': ['Statistica e matematica per l’IA', 'Probabilità, statistica, basi di modellazione'],
+      'Data visualization & communication': ['Visualizzazione e comunicazione dei dati', 'Presentare i dati in modo visivo e a chi decide'],
+      'AI for business & management': ['IA per business e management', 'Usare dati e IA per decisioni, strategia e processi'],
+      'AI ethics & society': ['Etica dell’IA e società', 'Responsabilità, privacy, diritto, impatto sociale'],
+      'Programming for data & AI': ['Programmazione per dati e IA', 'Python e strumenti per principianti'],
+      'Career & industry practice': ['Carriera e pratica aziendale', 'Attività con aziende, orientate alla carriera']
+    };
+    const BGIT = {
+      'maths & statistics': ['Matematica e statistica', 'Analisi, algebra lineare, probabilità e statistica'],
+      'programming': ['Programmazione', 'Oltre un primo corso: algoritmi, OOP, un progetto vero'],
+      'databases': ['Basi di dati', 'Database relazionali e SQL'],
+      'computer science': ['Informatica', 'Logica, calcolabilità, ingegneria del software'],
+      'machine learning': ['Machine learning', 'Un corso precedente di machine learning o deep learning'],
+      'embedded systems': ['Sistemi embedded', 'Architetture embedded e dei calcolatori'],
+      'mechanical engineering': ['Ingegneria meccanica', 'Dinamica dei sistemi meccanici, controlli, MATLAB'],
+      'communication design studio': ['Laboratorio di Communication Design', 'I laboratori del 1° anno della magistrale'],
+      'interior / PSSD design student': ['Studente Interior o PSSD', 'Magistrale Interior and Spatial Design o Product Service System Design']
+    };
+    // ---- the catalogue, read from the Excel file
+    const cat = this.cat;
+    const levelOf = (d) => { const x = d.toLowerCase(); return x.indexOf('beginner') === 0 ? 0 : x.indexOf('advanced') === 0 ? 2 : 1; };
+    const styleOf = (o) => {
+      const x = o.toLowerCase();
+      if (x.indexOf('theory') === 0 || x.indexOf('discussion') === 0) return 'theory';
+      if (x.indexOf('self-paced') === 0) return x.indexOf('hands-on') >= 0 ? 'practice' : 'theory';
+      if (x.indexOf('hands-on') === 0 || x.indexOf('studio') === 0) return 'project';
+      return 'practice';
+    };
+    const timeOf = (t) => {
+      const x = t.toLowerCase(), h = x.match(/(\d+)\s*h/);
+      return (x.indexOf('self-paced') === 0 || x.indexOf('short') === 0) && !(h && +h[1] >= 40) ? 'hours' : 'weeks';
+    };
+    const yearsOf = (a) => {
+      const x = a.toLowerCase();
+      if (!x || /anyone|all students|polimi students|open to/.test(x)) return null;
+      const ys = []; if (x.indexOf('msc') >= 0) ys.push('m');
+      (x.match(/bsc[^;]*?year\s*(\d)/g) || []).forEach((m) => ys.push('b' + m.slice(-1)));
+      return ys.length ? ys : null;
+    };
+    const list = (s) => s.split(/[;,]/).map((x) => x.trim()).filter((x) => x && !/^none/i.test(x));
+    const C = cat.courses.map((r, ci) => {
+      const kind = /mooc/i.test(r.fmt) ? 'mooc' : /passion/i.test(r.fmt) ? 'pia' : 'course';
+      const sk = r.sk.split(';').map((x) => x.trim()).filter(Boolean);
+      const cfu = parseFloat(r.cfu) || 0, l = levelOf(r.diff), s = styleOf(r.orient);
+      const g = [];
+      if (cfu > 0) g.push('study');
+      if (/hands-on|industry/i.test(r.orient) || sk.indexOf('Career & industry practice') >= 0) g.push('career');
+      if (kind === 'mooc' || /^discussion/i.test(r.orient)) g.push('curious');
+      return { ci, r, kind, sk, cfu, l, s, g, tm: timeOf(r.time), sel: !/^reserve/i.test(r.sel),
+        lg: [/english/i.test(r.lang) ? 'EN' : '', /italian/i.test(r.lang) ? 'IT' : ''].filter(Boolean), years: yearsOf(r.aud), bg: list(r.bg) };
+    });
+    // ---- the questions
+    const skillOpts = (cat.skills.length ? cat.skills : Array.from(new Set([].concat(...C.map((c) => c.sk)))).map((k) => [k, '', ''])).map(([v, d]) => ({ v, label: it && SKIT[v] ? SKIT[v][0] : v, desc: it && SKIT[v] ? SKIT[v][1] : d }));
+    const bgOpts = (cat.bg.length ? cat.bg : Array.from(new Set([].concat(...C.map((c) => c.bg)))).map((k) => [k, ''])).map(([v, d]) => ({ v, label: it && BGIT[v] ? BGIT[v][0] : cap(v), desc: it && BGIT[v] ? BGIT[v][1] : d }))
+      .concat([{ v: 'none', label: L('None of these', 'Nessuno di questi'), desc: L('That is completely fine', 'Va benissimo così') }]);
+    const NOPREF = { v: 'any', label: L('No preference', 'Nessuna preferenza'), desc: L('Show me everything', 'Mostrami tutto') };
     const Q = {
-      1: { tag: 'Skills', title: 'What do you want to get better at?', hint: 'Pick up to three.', key: 'skills', multi: true, opts: [
-        ['AI basics', 'Foundations'], ['Data literacy', 'Foundations'], ['Python & programming', 'Foundations'],
-        ['Machine learning', 'Technical'], ['Deep learning & computer vision', 'Technical'], ['Generative AI', 'Technical'],
-        ['AI in business & marketing', 'Applied'], ['AI in design & creativity', 'Applied'], ['AI in health & medicine', 'Applied'],
-        ['AI ethics & society', 'Society'], ['AI & law', 'Society'], ['Learning with AI', 'Society']].map(([v, d]) => ({ v, label: v, desc: d })) },
-      2: { tag: 'Purpose', title: 'What do you want it for?', hint: 'Pick one.', key: 'goal', opts: [
-        { v: 'study', label: 'My studies', desc: 'A course, a project or my thesis' }, { v: 'career', label: 'My career', desc: 'Skills for an internship or a job' },
-        { v: 'curious', label: 'Curiosity', desc: 'I just want to understand it' }] },
-      3: { tag: 'Experience', title: 'How much have you programmed before?', hint: 'Be honest – it only changes which courses come first.', key: 'lvl', opts: [
-        { v: 0, label: 'Never', desc: 'I am new to programming' }, { v: 1, label: 'A little', desc: 'I have done a course or two' }, { v: 2, label: 'Regularly', desc: 'I write code most weeks' }] },
-      4: { tag: 'Year', title: 'Where are you in your studies?', hint: 'Some courses are only open to certain years.', key: 'year', opts: [
-        { v: 'b1', label: 'BSc, year 1', desc: 'First year' }, { v: 'b2', label: 'BSc, year 2', desc: 'Second year' },
-        { v: 'b3', label: 'BSc, year 3', desc: 'Third year' }, { v: 'm', label: 'MSc', desc: 'Year 1 or 2' }] },
-      5: { tag: 'Style', title: 'How do you like to learn?', hint: 'Pick one.', key: 'style', opts: [
-        { v: 'theory', label: 'Understand the ideas', desc: 'Lectures and reading' }, { v: 'practice', label: 'Practise', desc: 'Exercises and small tasks' },
-        { v: 'project', label: 'Build something', desc: 'A project, lab or hackathon' }, { v: 'any', label: 'No preference', desc: 'Show me everything' }] },
-      6: { tag: 'Time', title: 'How much time do you have?', hint: 'Pick one.', key: 'time', opts: [
-        { v: 'hours', label: 'A few hours', desc: 'Online, at my own pace' }, { v: 'weeks', label: 'A few weeks', desc: 'Alongside my courses' },
-        { v: 'any', label: 'No preference', desc: 'Show me everything' }] },
-      7: { tag: 'Language', title: 'Which language do you study in?', hint: 'Pick one.', key: 'lang', opts: [
-        { v: 'EN', label: 'English', desc: 'Only English' }, { v: 'IT', label: 'Italian', desc: 'Only Italian' }, { v: 'BOTH', label: 'Both', desc: 'English or Italian' }] }
+      1: { tag: L('Skills', 'Competenze'), title: L('What do you want to get better at?', 'In cosa vuoi migliorare?'), hint: L('Pick up to three.', 'Scegline fino a tre.'), key: 'skills', multi: true, max: 3, opts: skillOpts },
+      2: { tag: L('Purpose', 'Obiettivo'), title: L('What do you want it for?', 'A cosa ti serve?'), hint: L('Pick one.', 'Scegline uno.'), key: 'goal', opts: [
+        { v: 'study', label: L('My studies', 'I miei studi'), desc: L('Credits for my study plan', 'Crediti per il mio piano di studi') },
+        { v: 'career', label: L('My career', 'La mia carriera'), desc: L('Skills for an internship or a job', 'Competenze per un tirocinio o un lavoro') },
+        { v: 'curious', label: L('Curiosity', 'Curiosità'), desc: L('I just want to understand it', 'Voglio solo capirla') }] },
+      3: { tag: L('Experience', 'Esperienza'), title: L('How much have you programmed before?', 'Quanto hai programmato finora?'), hint: L('Be honest – it only changes which courses come first.', 'Sii sincero: cambia solo l’ordine dei corsi.'), key: 'lvl', opts: [
+        { v: 0, label: L('Never', 'Mai'), desc: L('I am new to programming', 'Sono nuovo alla programmazione') },
+        { v: 1, label: L('A little', 'Un po’'), desc: L('I have done a course or two', 'Ho seguito uno o due corsi') },
+        { v: 2, label: L('Regularly', 'Regolarmente'), desc: L('I write code most weeks', 'Scrivo codice quasi ogni settimana') }] },
+      4: { tag: L('Background', 'Basi'), title: L('What have you already studied?', 'Cosa hai già studiato?'), hint: L('Pick all that apply. Some courses need these first.', 'Scegli tutto ciò che vale. Alcuni corsi li richiedono.'), key: 'bg', multi: true, max: 99, opts: bgOpts },
+      5: { tag: L('Year', 'Anno'), title: L('Where are you in your studies?', 'A che punto sei dei tuoi studi?'), hint: L('Some courses are only open to certain years.', 'Alcuni corsi sono aperti solo a certi anni.'), key: 'year', opts: [
+        { v: 'b1', label: L('BSc, year 1', 'Triennale, 1° anno'), desc: L('First year', 'Primo anno') }, { v: 'b2', label: L('BSc, year 2', 'Triennale, 2° anno'), desc: L('Second year', 'Secondo anno') },
+        { v: 'b3', label: L('BSc, year 3', 'Triennale, 3° anno'), desc: L('Third year', 'Terzo anno') }, { v: 'm', label: L('MSc', 'Magistrale'), desc: L('Year 1 or 2', '1° o 2° anno') }] },
+      6: { tag: L('Style', 'Stile'), title: L('How do you like to learn?', 'Come preferisci imparare?'), hint: L('Pick one.', 'Scegline uno.'), key: 'style', opts: [
+        { v: 'theory', label: L('Understand the ideas', 'Capire le idee'), desc: L('Lectures and reading', 'Lezioni e letture') },
+        { v: 'practice', label: L('Practise', 'Esercitarmi'), desc: L('Lectures plus labs or exercises', 'Lezioni più laboratori o esercizi') },
+        { v: 'project', label: L('Build something', 'Costruire qualcosa'), desc: L('A project, lab or hackathon', 'Un progetto, un laboratorio o un hackathon') }, NOPREF] },
+      7: { tag: L('Time', 'Tempo'), title: L('How much time do you have?', 'Quanto tempo hai?'), hint: L('Pick one.', 'Scegline uno.'), key: 'time', opts: [
+        { v: 'hours', label: L('A few hours', 'Qualche ora'), desc: L('Short courses, online or in person', 'Corsi brevi, online o in presenza') },
+        { v: 'weeks', label: L('Weeks or a semester', 'Settimane o un semestre'), desc: L('A longer course, often with credits', 'Un corso più lungo, spesso con crediti') }, NOPREF] },
+      8: { tag: L('Language', 'Lingua'), title: L('Which language do you study in?', 'In che lingua studi?'), hint: L('Pick one.', 'Scegline una.'), key: 'lang', opts: [
+        { v: 'EN', label: L('English', 'Inglese'), desc: L('Only English', 'Solo inglese') }, { v: 'IT', label: L('Italian', 'Italiano'), desc: L('Only Italian', 'Solo italiano') },
+        { v: 'BOTH', label: L('Both', 'Entrambe'), desc: L('English or Italian', 'Inglese o italiano') }] }
     };
-    const C = [
-      { t: 'AI: An Overview', f: 'POK', sk: ['AI basics'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['curious', 'study'] },
-      { t: 'Rethinking Artificial Intelligence', f: 'POK', sk: ['AI basics', 'AI ethics & society'], l: 0, s: 'theory', tm: 'hours', lg: ['EN', 'IT'], g: ['curious'] },
-      { t: 'Learning with AI', f: 'POK', sk: ['Learning with AI', 'AI basics'], l: 0, s: 'practice', tm: 'hours', lg: ['EN', 'IT'], g: ['study'] },
-      { t: 'Python Programming Fundamentals', f: 'POK', sk: ['Python & programming'], l: 0, s: 'practice', tm: 'hours', lg: ['EN'], g: ['study', 'career'] },
-      { t: 'Decode data: a hands-on journey to data literacy', f: 'POK', sk: ['Data literacy', 'Python & programming'], l: 0, s: 'practice', tm: 'hours', lg: ['EN'], g: ['career', 'study'] },
-      { t: 'Ethics of Artificial Intelligence', f: 'POK', sk: ['AI ethics & society'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['curious'] },
-      { t: 'Artificial Intelligence and legal issues', f: 'POK', sk: ['AI & law'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career', 'curious'] },
-      { t: 'AI in Medical Imaging', f: 'POK', sk: ['AI in health & medicine'], l: 0, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career'] },
-      { t: 'Machine Learning', f: 'POK', sk: ['Machine learning'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['study', 'career'] },
-      { t: 'Machine Learning, Maths & Ethics: Hands-on', f: 'POK', sk: ['Machine learning', 'AI ethics & society'], l: 1, s: 'practice', tm: 'hours', lg: ['EN'], g: ['study'] },
-      { t: 'Computer Vision', f: 'POK', sk: ['Deep learning & computer vision'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['study', 'career'] },
-      { t: 'Generative AI: from fundamentals to business applications', f: 'POK', sk: ['Generative AI', 'AI in business & marketing'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career'] },
-      { t: 'Artificial Intelligence and Marketing', f: 'POK', sk: ['AI in business & marketing'], l: 1, s: 'theory', tm: 'hours', lg: ['EN'], g: ['career'] },
-      { t: 'GraphAI: Python for Complex Networks', f: 'POK', sk: ['Machine learning', 'Python & programming'], l: 2, s: 'practice', tm: 'hours', lg: ['EN', 'IT'], g: ['study'] },
-      { t: 'Python with foundations of Data Science and AI', f: 'Passion in Action', sk: ['Python & programming', 'Data literacy', 'AI basics'], l: 0, s: 'practice', tm: 'weeks', lg: ['EN', 'IT'], g: ['study', 'career'] },
-      { t: 'Data Science & AI Engineer Academy', f: 'Passion in Action', sk: ['Data literacy', 'Machine learning'], l: 1, s: 'project', tm: 'weeks', lg: ['EN'], g: ['career'] },
-      { t: 'Ideate, Invent, Innovate (hackathon)', f: 'Passion in Action', sk: ['Machine learning', 'AI in design & creativity'], l: 1, s: 'project', tm: 'weeks', lg: ['EN', 'IT'], g: ['study', 'career'] },
-      { t: 'AI-JUMP!', f: 'Passion in Action', sk: ['AI basics', 'Learning with AI'], l: 0, s: 'practice', tm: 'weeks', lg: ['IT'], note: 'only for first-year students', g: ['study'], only: 'b1' }
-    ];
-    const QIT = {
-      1: ['Competenze', 'In cosa vuoi migliorare?', 'Scegline fino a tre.'], 2: ['Obiettivo', 'A cosa ti serve?', 'Scegline uno.'],
-      3: ['Esperienza', 'Quanto hai programmato finora?', 'Sii sincero: cambia solo l’ordine dei corsi.'], 4: ['Anno', 'A che punto sei dei tuoi studi?', 'Alcuni corsi sono aperti solo a certi anni.'],
-      5: ['Stile', 'Come preferisci imparare?', 'Scegline uno.'], 6: ['Tempo', 'Quanto tempo hai?', 'Scegline uno.'], 7: ['Lingua', 'In che lingua studi?', 'Scegline una.']
-    };
-    const OIT = {
-      'AI basics': ['Basi di IA', 'Fondamenti'], 'Data literacy': ['Alfabetizzazione dei dati', 'Fondamenti'], 'Python & programming': ['Python e programmazione', 'Fondamenti'],
-      'Machine learning': ['Machine learning', 'Tecnico'], 'Deep learning & computer vision': ['Deep learning e computer vision', 'Tecnico'], 'Generative AI': ['IA generativa', 'Tecnico'],
-      'AI in business & marketing': ['IA per business e marketing', 'Applicato'], 'AI in design & creativity': ['IA per design e creatività', 'Applicato'], 'AI in health & medicine': ['IA in sanità e medicina', 'Applicato'],
-      'AI ethics & society': ['Etica dell’IA e società', 'Società'], 'AI & law': ['IA e diritto', 'Società'], 'Learning with AI': ['Imparare con l’IA', 'Società'],
-      study: ['I miei studi', 'Un corso, un progetto o la tesi'], career: ['La mia carriera', 'Competenze per un tirocinio o un lavoro'], curious: ['Curiosità', 'Voglio solo capirla'],
-      0: ['Mai', 'Sono nuovo alla programmazione'], 1: ['Un po’', 'Ho seguito uno o due corsi'], 2: ['Regolarmente', 'Scrivo codice quasi ogni settimana'],
-      b1: ['Triennale, 1° anno', 'Primo anno'], b2: ['Triennale, 2° anno', 'Secondo anno'], b3: ['Triennale, 3° anno', 'Terzo anno'], m: ['Magistrale', '1° o 2° anno'],
-      theory: ['Capire le idee', 'Lezioni e letture'], practice: ['Esercitarmi', 'Esercizi e piccoli compiti'], project: ['Costruire qualcosa', 'Un progetto, un laboratorio o un hackathon'],
-      hours: ['Qualche ora', 'Online, al mio ritmo'], weeks: ['Qualche settimana', 'In parallelo ai miei corsi'],
-      EN: ['Inglese', 'Solo inglese'], IT: ['Italiano', 'Solo italiano'], BOTH: ['Entrambe', 'Inglese o italiano']
-    };
-    if (it) {
-      Object.keys(Q).forEach((k) => {
-        const q0 = Q[k]; [q0.tag, q0.title, q0.hint] = QIT[k];
-        q0.opts.forEach((o) => { if (o.v === 'any') { o.label = 'Nessuna preferenza'; o.desc = 'Mostrami tutto'; } else if (OIT[o.v]) { [o.label, o.desc] = OIT[o.v]; } });
-      });
-    }
-    const SK = (v) => (Q[1].opts.find((o) => o.v === v) || { label: v }).label;
+    const NQ = Object.keys(Q).length;
+    const qBy = (key) => Q[Object.keys(Q).find((k) => Q[k].key === key)];
+    const optLabel = (key, v) => ((qBy(key).opts.find((o) => o.v === v) || {}).label || '');
+    const SK = (v) => (it && SKIT[v] ? SKIT[v][0] : v);
+    const BGL = (v) => (it && BGIT[v] ? BGIT[v][0] : v);
     const EB = '#2B44DA', EBT = '#EEF1FE', NAVY = '#022D56', STEEL = '#6098C8', LINE = '#D3DCE6', TINT = '#E8F0F8', DEEP = '#011B35', MUTED = '#5B6B80';
     const H = "font-family: Manrope, sans-serif; ";
-    const answered = (k) => (k === 'skills' ? S.skills.length > 0 : S[k] !== null);
-    const step = S.step, done = step > 7;
+    const answered = (k) => (Array.isArray(S[k]) ? S[k].length > 0 : S[k] !== null);
+    const step = S.step, done = step > NQ;
     let q = { tag: '', title: '', hint: '', options: [] }, status = '', cannotNext = true;
     if (!done) {
-      const d = Q[step];
+      const d = Q[step], many = d.opts.length > 8;
       q = { tag: d.tag, title: d.title, hint: d.hint, options: d.opts.map((o, oi) => {
-        const sel = d.multi ? S.skills.includes(o.v) : S[d.key] === o.v;
-        const full = d.multi && S.skills.length >= 3 && !sel;
+        const cur = d.multi ? S[d.key] : null;
+        const sel = d.multi ? cur.includes(o.v) : S[d.key] === o.v;
+        const full = d.multi && cur.length >= d.max && !sel;
         return {
-          label: o.label, desc: o.desc, pressed: sel ? 'true' : 'false', key: 'ABCDEFGHIJKL'[oi],
-          style: 'display: flex; gap: 14px; align-items: center; width: 100%; box-sizing: border-box; text-align: left; padding: 16px 18px; border-radius: 14px; color: ' + NAVY + '; cursor: ' + (full ? 'not-allowed' : 'pointer') + '; ' + (sel ? 'background: ' + EBT + '; border: 2px solid ' + EB + ';' : 'background: #FFFFFF; border: 2px solid ' + LINE + ';') + (full ? ' opacity: 0.45;' : ''),
+          label: o.label, desc: o.desc, pressed: sel ? 'true' : 'false',
+          style: 'display: flex; gap: 14px; align-items: center; width: 100%; box-sizing: border-box; text-align: left; padding: ' + (many ? '12px 16px' : '16px 18px') + '; border-radius: 14px; color: ' + NAVY + '; cursor: ' + (full ? 'not-allowed' : 'pointer') + '; ' + (sel ? 'background: ' + EBT + '; border: 2px solid ' + EB + ';' : 'background: #FFFFFF; border: 2px solid ' + LINE + ';') + (full ? ' opacity: 0.45;' : ''),
           keyStyle: 'flex-shrink: 0; width: 22px; height: 22px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: ' + (d.multi ? '6px' : '50%') + '; ' + (sel ? 'background: ' + EB + '; border: 2px solid ' + EB + ';' : 'background: #FFFFFF; border: 2px solid #AFC0D2;'),
           tickStyle: sel ? 'display: block' : 'display: none',
           pick: () => {
-            if (d.multi) { const c = S.skills; if (c.includes(o.v)) set({ skills: c.filter((x) => x !== o.v) }); else if (c.length < 3) set({ skills: c.concat(o.v) }); }
-            else set({ [d.key]: o.v });
+            if (!d.multi) return set({ [d.key]: o.v });
+            if (cur.includes(o.v)) return set({ [d.key]: cur.filter((x) => x !== o.v) });
+            if (o.v === 'none') return set({ [d.key]: ['none'] });
+            const base = cur.filter((x) => x !== 'none');
+            if (base.length < d.max) set({ [d.key]: base.concat(o.v) });
           }
         };
       }) };
       cannotNext = !answered(d.key);
-      const left = 7 - step;
-      const cheer = step === 7 ? L('Last one – your path is ready to unlock', 'Ultima domanda – il tuo percorso è pronto') : step >= 5 ? L('Almost there – ' + left + ' to go', 'Quasi fatto – ne mancano ' + left) : L('Level ' + step + ' cleared – ' + left + ' to go', 'Livello ' + step + ' superato – ne mancano ' + left);
-      status = d.multi ? (S.skills.length === 0 ? L('Choose at least one', 'Scegline almeno una') : S.skills.length + L(' of 3 selected – ', ' di 3 selezionate – ') + cheer.toLowerCase()) : (cannotNext ? L('Choose one to continue', 'Scegline una per continuare') : cheer);
+      const left = NQ - step;
+      const cheer = step === NQ ? L('Last one – your path is ready to unlock', 'Ultima domanda – il tuo percorso è pronto') : step >= NQ - 2 ? L('Almost there – ' + left + ' to go', 'Quasi fatto – ne mancano ' + left) : L('Level ' + step + ' cleared – ' + left + ' to go', 'Livello ' + step + ' superato – ne mancano ' + left);
+      status = d.key === 'skills' ? (S.skills.length === 0 ? L('Choose at least one', 'Scegline almeno una') : S.skills.length + L(' of 3 selected – ', ' di 3 selezionate – ') + cheer.toLowerCase())
+        : d.multi ? (cannotNext ? L('Choose at least one – or “None of these”', 'Scegline almeno uno – o “Nessuno di questi”') : cheer)
+        : (cannotNext ? L('Choose one to continue', 'Scegline una per continuare') : cheer);
     }
-    // scoring
+    // ---- scoring
     let stages = [], near = [], summary = '', all = [], explorer = [], dirAngle = 0;
-    const GRP = { 'AI basics': 'W', 'Data literacy': 'W', 'Python & programming': 'W', 'Machine learning': 'N', 'Deep learning & computer vision': 'N', 'Generative AI': 'N',
-      'AI in business & marketing': 'E', 'AI in design & creativity': 'E', 'AI in health & medicine': 'E', 'AI ethics & society': 'S', 'AI & law': 'S', 'Learning with AI': 'S' };
+    const DEFAULT_AREA = {
+      'AI foundations & reasoning': 'W', 'Statistics & maths for AI': 'W', 'Programming for data & AI': 'W',
+      'Machine learning': 'N', 'Deep learning': 'N', 'NLP & language AI': 'N', 'Computer vision': 'N', 'Robotics & autonomous systems': 'N', 'Edge & embedded AI': 'N', 'Recommender & search systems': 'N', 'Data engineering & big data': 'N',
+      'Data analysis & mining': 'E', 'Data visualization & communication': 'E', 'AI for business & management': 'E', 'Career & industry practice': 'E',
+      'AI ethics & society': 'S', 'Data quality & governance': 'S'
+    };
+    const AREA = { foundations: 'W', technical: 'N', applied: 'E', society: 'S', w: 'W', n: 'N', e: 'E', s: 'S', west: 'W', north: 'N', east: 'E', south: 'S' };
+    const GRP = {}; cat.skills.forEach(([k, , a]) => { GRP[k] = AREA[(a || '').toLowerCase()] || DEFAULT_AREA[k] || 'E'; });
+    const grp = (k) => GRP[k] || DEFAULT_AREA[k] || 'E';
     const GNAME = { N: L('Technical', 'Tecnico'), E: L('Applied', 'Applicato'), S: L('Society', 'Società'), W: L('Foundations', 'Fondamenti') };
     const DIRS = [
       [L('North', 'Nord'), L('Technical depth', 'Profondità tecnica')],
       [L('North-East', 'Nord-Est'), L('Technical skills you can apply', 'Competenze tecniche da applicare')],
-      [L('East', 'Est'), L('Using AI in your own field', 'Usare l’IA nel tuo campo')],
+      [L('East', 'Est'), L('Using AI and data in your own field', 'Usare IA e dati nel tuo campo')],
       [L('South-East', 'Sud-Est'), L('Applying AI with people in mind', 'Applicare l’IA pensando alle persone')],
       [L('South', 'Sud'), L('AI and society', 'IA e società')],
       [L('South-West', 'Sud-Ovest'), L('The basics and their impact', 'Le basi e il loro impatto')],
@@ -410,43 +561,55 @@ class Component extends DCLogic {
       [L('North-West', 'Nord-Ovest'), L('From the basics to technical skills', 'Dalle basi alle competenze tecniche')],
       [L('Centre', 'Centro'), L('A bit of everything', 'Un po’ di tutto')]
     ];
-    let dirIdx = 8;
+    const LEVELNAME = [L('Beginner', 'Base'), L('Intermediate', 'Intermedio'), L('Advanced', 'Avanzato')];
+    const STYLENAME = { theory: L('Mostly theory', 'Soprattutto teoria'), practice: L('Theory + practice', 'Teoria + pratica'), project: L('Hands-on', 'Pratico') };
+    const kindName = (c) => (c.kind === 'mooc' ? 'POK MOOC' : c.kind === 'pia' ? 'Passion in Action' : L('Course', 'Corso') + (c.cfu ? ' · ' + c.cfu + ' CFU' : ''));
+    const langName = (c) => (c.lg.length === 2 ? L('English + Italian', 'Inglese + italiano') : c.lg[0] === 'IT' ? L('Italian', 'Italiano') : L('English', 'Inglese'));
+    const chip = (k) => 'align-self: flex-start; display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; ' + (k === 'mooc' ? 'background: ' + TINT + '; color: ' + NAVY + ';' : k === 'pia' ? 'background: #FFF1C9; color: #6B4B00;' : 'background: #E4E9F7; color: ' + EB + ';');
+    const card = (c, extra) => {
+      const r = c.r, lang = langName(c), fmt = kindName(c);
+      const o = Object.assign({ id: c.ci, t: r.t, fmt, kind: c.kind, lang, skills: c.sk.map(SK).join(', '),
+        level: r.diff || LEVELNAME[c.l], style: r.orient || STYLENAME[c.s], format: r.time || '–',
+        desc: r.desc || '–', where: r.prog || '–', link: r.link, hasLink: /^https?:\/\//.test(r.link), noLink: !/^https?:\/\//.test(r.link),
+        credits: (c.cfu ? c.cfu + ' CFU' : L('No credits', 'Nessun credito')) + (r.sem ? ' · ' + r.sem : ''),
+        who: [r.aud, r.choice].filter(Boolean).join(' · ') || '–', pre: r.pre, hasPre: !!r.pre,
+        factLine: fmt + ' · ' + lang, estLine: LEVELNAME[c.l] + ' · ' + STYLENAME[c.s], chip: chip(c.kind), l: c.l, s: c.s }, extra);
+      const on = !!S.flipped[o.id];
+      o.inner = 'position: relative; width: 100%; height: 100%; transition: transform 0.5s ease; transform-style: preserve-3d; transform: rotateY(' + (on ? 180 : 0) + 'deg);';
+      o.flip = () => set({ flipped: Object.assign({}, S.flipped, { [o.id]: !on }) });
+      o.open = () => set({ detail: o.id });
+      return o;
+    };
+    const fits = (c) => {
+      if (c.years && !c.years.includes(S.year)) return { ok: false, why: L('matches your skills, but it is only open to: ', 'corrisponde alle tue competenze, ma è aperto solo a: ') + c.r.aud };
+      if (!(S.lang === 'BOTH' || c.lg.includes(S.lang))) return { ok: false, why: L('matches your skills, but it is taught in ' + (c.lg.includes('IT') ? 'Italian' : 'English') + ' only', 'corrisponde alle tue competenze, ma è tenuto solo in ' + (c.lg.includes('IT') ? 'italiano' : 'inglese')) };
+      const miss = c.bg.filter((b) => !S.bg.includes(b));
+      if (miss.length) return { ok: false, why: L('matches your skills, but it needs ', 'corrisponde alle tue competenze, ma richiede ') + miss.map(BGL).join(', ') + L(' first', ' prima') };
+      return { ok: true };
+    };
+    let dirIdx = 8, nSel = C.filter((c) => c.sel).length;
     if (done) {
       const scored = [];
-      C.forEach((c, ci) => {
+      C.forEach((c) => {
         const m = c.sk.filter((s) => S.skills.includes(s));
         if (!m.length) return;
         let sc = 3 * m.length; const why = [L('matches ', 'corrisponde a ') + m.map(SK).join(' + ')];
         const gap = c.l - S.lvl;
         if (gap === 0) { sc += 2; why.push(L('fits your level', 'adatto al tuo livello')); } else if (gap >= 2) { sc -= 3; why.push(L('may be too advanced', 'potrebbe essere troppo avanzato')); } else if (gap < 0) { why.push(L('a quick refresher', 'un rapido ripasso')); }
-        if (S.style !== 'any' && c.s === S.style) { sc += 1; why.push(Q[5].opts.find((o) => o.v === c.s).label.toLowerCase()); }
-        if (S.time !== 'any') { if (c.tm === S.time) { sc += 2; why.push(c.tm === 'hours' ? L('a few hours online', 'qualche ora online') : L('a few weeks alongside your courses', 'qualche settimana in parallelo ai corsi')); } else sc -= 1; }
-        if (c.g && c.g.includes(S.goal)) { sc += 1; why.push(L('good for ', 'utile per ') + Q[2].opts.find((o) => o.v === S.goal).label.toLowerCase()); }
-        const yearOk = !c.only || c.only === S.year;
-        const langOk = S.lang === 'BOTH' || c.lg.includes(S.lang);
-        const lang = c.lg.length === 2 ? L('English + Italian', 'Inglese + italiano') : c.lg[0] === 'EN' ? L('English', 'Inglese') : L('Italian', 'Italiano');
-        const note = c.note ? L(c.note, 'solo per studenti del primo anno') : '';
-        const format = c.tm === 'hours' ? L('Online, self-paced (a few hours)', 'Online, al tuo ritmo (qualche ora)') : L('A few weeks, alongside your courses', 'Qualche settimana, in parallelo ai corsi');
-        const item = { id: ci, t: c.t, fmt: c.f, match: m.map(SK).join(' + '), lang, format, level: LEVELS[c.l], skills: c.sk.map(SK).join(', '),
-          factLine: (c.f === 'POK' ? 'POK' : 'Passion in Action') + ' · ' + lang, estLine: (c.tm === 'hours' ? L('A few hours', 'Qualche ora') : L('A few weeks', 'Qualche settimana')) + ' · ' + LEVELS[c.l], hasWho: !!note, who: note,
-          facts: lang + ' · ' + (c.tm === 'hours' ? 'Online' : L('A few weeks', 'Qualche settimana')) + ' · ' + LEVELS[c.l],
-          why: why.join(' · ').replace(/^./, (x) => x.toUpperCase()),
-          where: c.f === 'POK' ? L('POK – PoliMi Open Knowledge, the online course catalogue', 'POK – PoliMi Open Knowledge, il catalogo dei corsi online') : L('Passion in Action – PoliMi’s extra-curricular courses', 'Passion in Action – i corsi extracurricolari del PoliMi'),
-          sc, l: c.l, s: c.s, pct: Math.max(0, Math.min(100, Math.round(sc / (3 * S.skills.length + 7) * 100))) + L('% match', '% affinità') };
-        if (!yearOk) near.push({ t: c.t, why: L('matches your skills, but it is ', 'corrisponde alle tue competenze, ma è ') + note });
-        else if (!langOk) near.push({ t: c.t, why: L('matches your skills, but it is taught in ' + (c.lg.includes('IT') ? 'Italian' : 'English') + ' only', 'corrisponde alle tue competenze, ma è tenuto solo in ' + (c.lg.includes('IT') ? 'italiano' : 'inglese')) });
-        else scored.push(item);
+        if (S.style !== 'any' && c.s === S.style) { sc += 1; why.push(optLabel('style', c.s).toLowerCase()); }
+        if (S.time !== 'any') { if (c.tm === S.time) { sc += 2; why.push(c.tm === 'hours' ? L('short – a few hours', 'breve – qualche ora') : L('a longer course', 'un corso più lungo')); } else sc -= 1; }
+        if (c.g.includes(S.goal)) { sc += 1; why.push(L('good for ', 'utile per ') + optLabel('goal', S.goal).toLowerCase()); }
+        const f = fits(c);
+        if (!f.ok) { near.push({ t: c.r.t, why: f.why, sc: sc + (c.sel ? 100 : 0) }); return; }
+        scored.push(card(c, { sc, sel: c.sel, match: m.map(SK).join(' + '), why: cap(why.join(' · ')),
+          pct: Math.max(0, Math.min(100, Math.round(sc / (3 * S.skills.length + 6) * 100))) + L('% match', '% affinità') }));
       });
       scored.sort((a, b) => b.sc - a.sc);
-      const top = scored.slice(0, 6);
-      const chip = (f) => 'display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; ' + (f === 'POK' ? 'background: ' + TINT + '; color: ' + NAVY + ';' : 'background: #FFF1C9; color: #6B4B00;');
-      top.forEach((c) => {
-        const on = !!S.flipped[c.id];
-        c.chip = chip(c.fmt);
-        c.inner = 'position: relative; width: 100%; height: 100%; transition: transform 0.5s ease; transform-style: preserve-3d; transform: rotateY(' + (on ? 180 : 0) + 'deg);';
-        c.flip = () => set({ flipped: Object.assign({}, S.flipped, { [c.id]: !on }) });
-        c.open = () => set({ detail: c.id });
-      });
+      // The team's rule: advanced students see Selected + Reserve; everyone else sees Selected,
+      // topped up from Reserve when there are fewer than 5 matches.
+      let pool = S.lvl === 2 ? scored : scored.filter((c) => c.sel);
+      if (S.lvl !== 2 && pool.length < 5) pool = pool.concat(scored.filter((c) => !c.sel).slice(0, 5 - pool.length)).sort((a, b) => b.sc - a.sc);
+      const top = pool.slice(0, 6);
       const groups = [
         { title: L('Start here', 'Inizia da qui'), test: (c) => c.l <= S.lvl && c.s !== 'project' },
         { title: L('Go deeper', 'Approfondisci'), test: (c) => c.l > S.lvl && c.s !== 'project' },
@@ -455,51 +618,39 @@ class Component extends DCLogic {
       let n = 0;
       groups.forEach((g) => { const cs = top.filter(g.test); if (cs.length) { n += 1; stages.push({ num: String(n), title: g.title, courses: cs }); } });
       all = top;
-      near = near.slice(0, 2);
+      near = near.sort((a, b) => b.sc - a.sc).slice(0, 2);
       // ---- your direction: each skill pulls the needle towards its group
       let vx = 0, vy = 0;
-      S.skills.forEach((k) => { const g = GRP[k]; if (g === 'N') vy += 1; if (g === 'S') vy -= 1; if (g === 'E') vx += 1; if (g === 'W') vx -= 1; });
+      S.skills.forEach((k) => { const g = grp(k); if (g === 'N') vy += 1; if (g === 'S') vy -= 1; if (g === 'E') vx += 1; if (g === 'W') vx -= 1; });
       if (vx !== 0 || vy !== 0) { dirAngle = Math.round(Math.atan2(vx, vy) * 180 / Math.PI); dirIdx = ((Math.round(dirAngle / 45) % 8) + 8) % 8; }
-      const mine = S.skills.map((k) => GRP[k]);
+      const mine = S.skills.map(grp);
       // ---- explorer pick: one course in a direction you did not choose
       let best = null;
-      C.forEach((c, ci) => {
-        if (c.sk.some((k) => S.skills.includes(k))) return;
-        const gs = c.sk.map((k) => GRP[k]);
+      C.forEach((c) => {
+        if (!c.sk.length || c.sk.some((k) => S.skills.includes(k))) return;
+        if (!c.sel && S.lvl !== 2) return;
+        const gs = c.sk.map(grp);
         if (gs.some((g) => mine.includes(g))) return;
-        if (c.only && c.only !== S.year) return;
-        if (!(S.lang === 'BOTH' || c.lg.includes(S.lang))) return;
+        if (!fits(c).ok) return;
         const gap = c.l - S.lvl;
         let sc = gap === 0 ? 2 : gap === 1 ? 1 : gap >= 2 ? -3 : 0;
         if (S.time === 'any' || c.tm === S.time) sc += 1;
-        if (c.g && c.g.includes(S.goal)) sc += 1;
+        if (c.g.includes(S.goal)) sc += 1;
         if (S.style !== 'any' && c.s === S.style) sc += 1;
-        if (!best || sc > best.sc) best = { c, ci, sc, g: gs[0] };
+        if (!best || sc > best.sc) best = { c, sc, g: gs[0] };
       });
       if (best) {
-        const c = best.c;
-        const lang = c.lg.length === 2 ? L('English + Italian', 'Inglese + italiano') : c.lg[0] === 'EN' ? L('English', 'Inglese') : L('Italian', 'Italiano');
-        const ex = { id: best.ci, t: c.t, fmt: c.f, match: c.sk.map(SK).join(' + '), lang, level: LEVELS[c.l], skills: c.sk.map(SK).join(', '),
-          format: c.tm === 'hours' ? L('Online, self-paced (a few hours)', 'Online, al tuo ritmo (qualche ora)') : L('A few weeks, alongside your courses', 'Qualche settimana, in parallelo ai corsi'),
-          factLine: (c.f === 'POK' ? 'POK' : 'Passion in Action') + ' · ' + lang, estLine: (c.tm === 'hours' ? L('A few hours', 'Qualche ora') : L('A few weeks', 'Qualche settimana')) + ' · ' + LEVELS[c.l],
-          hasWho: false, who: '', pct: L('Detour', 'Deviazione'),
-          why: L('Outside your direction: a ' + GNAME[best.g].toLowerCase() + ' course that pairs well with what you picked', 'Fuori dalla tua direzione: un corso di area ' + GNAME[best.g].toLowerCase() + ' che si abbina bene alle tue scelte'),
-          where: c.f === 'POK' ? L('POK – PoliMi Open Knowledge, the online course catalogue', 'POK – PoliMi Open Knowledge, il catalogo dei corsi online') : L('Passion in Action – PoliMi’s extra-curricular courses', 'Passion in Action – i corsi extracurricolari del PoliMi') };
-        const on = !!S.flipped[ex.id];
-        ex.chip = chip(ex.fmt);
-        ex.inner = 'position: relative; width: 100%; height: 100%; transition: transform 0.5s ease; transform-style: preserve-3d; transform: rotateY(' + (on ? 180 : 0) + 'deg);';
-        ex.flip = () => set({ flipped: Object.assign({}, S.flipped, { [ex.id]: !on }) });
-        ex.open = () => set({ detail: ex.id });
-        explorer = [ex];
+        explorer = [card(best.c, { match: best.c.sk.map(SK).join(' + '), pct: L('Detour', 'Deviazione'),
+          why: L('Outside your direction: a ' + GNAME[best.g].toLowerCase() + ' course that pairs well with what you picked', 'Fuori dalla tua direzione: un corso di area ' + GNAME[best.g].toLowerCase() + ' che si abbina bene alle tue scelte') })];
         all = all.concat(explorer);
       }
-      summary = L('You picked: ', 'Hai scelto: ') + S.skills.map(SK).join(', ') + ' · ' + Q[2].opts.find((o) => o.v === S.goal).label.toLowerCase() + ' · ' + Q[4].opts.find((o) => o.v === S.year).label + ' · ' + LEVELS[S.lvl].toLowerCase() + ' · ' + Q[6].opts.find((o) => o.v === S.time).label.toLowerCase() + ' · ' + Q[7].opts.find((o) => o.v === S.lang).label;
+      summary = L('You picked: ', 'Hai scelto: ') + S.skills.map(SK).join(', ') + ' · ' + optLabel('goal', S.goal).toLowerCase() + ' · ' + optLabel('year', S.year) + ' · ' + optLabel('lvl', S.lvl).toLowerCase() + ' · ' + optLabel('time', S.time).toLowerCase() + ' · ' + optLabel('lang', S.lang);
     }
     const detail = all.find((c) => c.id === S.detail) || null;
     const pill = (on) => 'min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; ' + (on ? 'background: ' + EB + '; color: #FFFFFF; border: 1.5px solid ' + EB + ';' : 'background: #FFFFFF; color: ' + NAVY + '; border: 1.5px solid #C9D3DF;');
-    const routes = done ? [3, 6, 5, 7].map((k) => ({ label: Q[k].tag, opts: Q[k].opts.map((o) => ({ label: o.label, pressed: S[Q[k].key] === o.v ? 'true' : 'false', style: pill(S[Q[k].key] === o.v), pick: () => set({ [Q[k].key]: o.v, flipped: {}, copied: '' }) })) })) : [];
+    const routes = [];
     const summaryText = done ? [L('My Course Compass path', 'Il mio percorso Course Compass'), summary, ''].concat(stages.map((st) => '0' + st.num + ' ' + st.title + '\n' + st.courses.map((c) => '- ' + c.t + ' (' + c.fmt + ', ' + c.pct + ')').join('\n'))).join('\n') : '';
-    const trail = [1, 2, 3, 4, 5, 6, 7].map((k) => {
+    const trail = Object.keys(Q).map(Number).map((k) => {
       const isDone = done || k < step, isNow = !done && k === step;
       const d = 'flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; ' + H + 'font-weight: 600; ';
       return {
@@ -519,7 +670,7 @@ class Component extends DCLogic {
       t: {
         isIt: it ? 'true' : 'false', isEn: it ? 'false' : 'true', itStyle: ((on) => 'min-height: 40px; min-width: 40px; padding: 0 6px; background: transparent; border: 0; border-bottom: 2px solid ' + (on ? '#6FA8F5' : 'transparent') + '; color: ' + (on ? '#FFFFFF' : '#8FA6C2') + '; font-size: 15px; font-weight: 700; cursor: pointer;')(it), enStyle: ((on) => 'min-height: 40px; min-width: 40px; padding: 0 6px; background: transparent; border: 0; border-bottom: 2px solid ' + (on ? '#6FA8F5' : 'transparent') + '; color: ' + (on ? '#FFFFFF' : '#8FA6C2') + '; font-size: 15px; font-weight: 700; cursor: pointer;')(!it),
         leave: L('Leave and go to the start page', 'Esci e torna alla pagina iniziale'), trailAria: L('Your path', 'Il tuo percorso'),
-        qOf: L('Question ', 'Domanda ') + Math.min(step, 7) + L(' of 7 · ', ' di 7 · ') + q.tag, back: L('Back', 'Indietro'),
+        qOf: L('Question ', 'Domanda ') + Math.min(step, NQ) + L(' of ' + NQ + ' · ', ' di ' + NQ + ' · ') + q.tag, back: L('Back', 'Indietro'),
         your: L('Your', 'I tuoi'), courses: L('courses', 'corsi'),
         matchLine: (all.length - explorer.length) + L(' courses match your answers. Click a card for a short summary.', ' corsi corrispondono alle tue risposte. Clicca una scheda per un breve riepilogo.'),
         showSummary: L('Show summary:', 'Mostra riepilogo:'), forLabel: L('For', 'Per'), flipBack: L('Flip back', 'Gira'), moreInfo: L('More info', 'Più informazioni'), why: L('Why:', 'Perché:'),
@@ -530,8 +681,8 @@ class Component extends DCLogic {
         ideaPh: L('e.g. Add the course … / I would like to filter by …', 'es. Aggiungete il corso … / Vorrei filtrare per …'), send: L('Send idea', 'Invia idea'),
         thanks: L('Thanks! Your idea is noted. (In this prototype it is not sent anywhere yet.)', 'Grazie! Abbiamo preso nota della tua idea. (In questo prototipo non viene ancora inviata da nessuna parte.)'),
         startOver: L('Start over', 'Ricomincia'),
-        disclaimer: L('Course levels and goal tags are our assessment. Recommendations do not guarantee learning outcomes – check your study plan before you enrol.', 'Livelli dei corsi e obiettivi sono una nostra valutazione. I consigli non garantiscono i risultati di apprendimento: controlla il tuo piano di studi prima di iscriverti.'),
-        navFind: L('Find your courses', 'Trova i tuoi corsi'), navHow: L('How it works', 'Come funziona'), dPage: L('Course page', 'Pagina del corso'), linkSoon: L('Link', 'Link'),
+        disclaimer: L('Course levels, style and skills are our assessment. Recommendations do not guarantee learning outcomes – check your study plan before you enrol.', 'Livelli, stile e competenze dei corsi sono una nostra valutazione. I consigli non garantiscono i risultati di apprendimento: controlla il tuo piano di studi prima di iscriverti.'),
+        navFind: L('Find your courses', 'Trova i tuoi corsi'), navHow: L('How it works', 'Come funziona'), dPage: L('Course page', 'Pagina del corso'), linkSoon: L('Open the official page', 'Apri la pagina ufficiale'), noLink: L('No link yet', 'Nessun link per ora'), dAbout: L('About', 'In breve'), dCredits: L('Credits', 'Crediti'), dPre: L('Prerequisites', 'Prerequisiti'), dStyle: L('Style', 'Stile'),
         yourDir: L('Your direction', 'La tua direzione'),
         dirHelp: L('The four directions are four kinds of skills. Every skill you picked pulls the needle towards its side.', 'Le quattro direzioni sono quattro tipi di competenze. Ogni competenza che hai scelto tira l’ago dalla sua parte.'),
         routeAria: L('Your route', 'Il tuo percorso'), startStop: L('Start', 'Partenza'), goalStop: L('Goal reached', 'Meta raggiunta'),
@@ -541,32 +692,32 @@ class Component extends DCLogic {
         tagFact: 'display: inline-flex; align-items: center; white-space: nowrap; min-height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; background: ' + NAVY + '; color: #FFFFFF; border: 1.5px solid ' + NAVY + ';',
         tagEst: 'display: inline-flex; align-items: center; white-space: nowrap; min-height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; background: #FFFFFF; color: ' + NAVY + '; border: 1.5px dashed #7C8898;',
         factLegend: L('taken from PoliMi’s own pages', 'preso dalle pagine del PoliMi'), estLegend: L('our own assessment', 'una nostra valutazione'),
-        dWho: L('Who can take it', 'Chi può seguirlo'),
-        details: L('Course details', 'Dettagli del corso'), dSkills: L('Skills', 'Competenze'), dLevel: L('Level', 'Livello'), dFormat: L('Time', 'Tempo'), dLang: L('Language', 'Lingua'), dWhy: L('Why it fits', 'Perché fa per te'), dWhere: L('Catalogue', 'Catalogo'), close: L('Close', 'Chiudi'),
+        dWho: L('Who can take it', 'Chi può seguirlo'), dataLine: L('Course data: ', 'Dati dei corsi: ') + (this.src === 'file' ? Component.FILE : L('built-in copy', 'copia integrata')) + ' · ' + nSel + L(' selected + ', ' selezionati + ') + (C.length - nSel) + L(' reserve courses', ' di riserva'),
+        details: L('Course details', 'Dettagli del corso'), dSkills: L('Skills', 'Competenze'), dLevel: L('Level', 'Livello'), dFormat: L('Time', 'Tempo'), dLang: L('Language', 'Lingua'), dWhy: L('Why it fits', 'Perché fa per te'), dWhere: L('Programme', 'Corso di studi'), close: L('Close', 'Chiudi'),
         footer: L('Student prototype for EDU Playlist – not an official Politecnico di Milano service.', 'Prototipo studentesco per EDU Playlist – non è un servizio ufficiale del Politecnico di Milano.')
       },
       trail,
       goalStyle: 'flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%; display: block; ' + (done ? 'box-shadow: 0 0 0 6px ' + EBT + ';' : 'box-shadow: 0 6px 18px rgba(2, 45, 86, 0.16);'),
       goalFace: done ? NAVY : '#FFFFFF', goalInk: done ? '#FFFFFF' : NAVY, goalSoft: done ? '#6F8DB3' : '#C3CEDB',
       goalNorth: done ? '#FF8A8A' : '#C8102E', goalNeedle: done ? '#FF6B6B' : '#C8102E',
-      needleStyle: 'transform-box: view-box; transform-origin: 20px 20px; transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); transform: rotate(' + (done ? dirAngle : Math.round(150 - (step - 1) * (150 / 7))) + 'deg);',
+      needleStyle: 'transform-box: view-box; transform-origin: 20px 20px; transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); transform: rotate(' + (done ? dirAngle : Math.round(150 - (step - 1) * (150 / NQ))) + 'deg);',
       goalText: done ? L('Found it!', 'Trovata!') : L('Your direction', 'La tua direzione'),
-      goalAria: done ? L('Compass pointing north: your path is found', 'La bussola punta a nord: hai trovato il tuo percorso') : L('Compass turning towards your path, ' + (step - 1) + ' of 7 answered', 'La bussola si gira verso il tuo percorso, ' + (step - 1) + ' di 7 risposte'),
+      goalAria: done ? L('Compass pointing north: your path is found', 'La bussola punta a nord: hai trovato il tuo percorso') : L('Compass turning towards your path, ' + (step - 1) + ' of ' + NQ + ' answered', 'La bussola si gira verso il tuo percorso, ' + (step - 1) + ' di ' + NQ + ' risposte'),
       goalLabel: H + 'font-size: 13px; font-weight: 700; white-space: nowrap; color: ' + (done ? EB : NAVY),
       barStyle: 'position: sticky; bottom: 0; z-index: 2; border-top: 2px solid ' + (cannotNext ? '#E5E9EF' : '#C9D3FB') + '; background: ' + (cannotNext ? '#FFFFFF' : EBT) + ';',
       feedbackStyle: H + 'font-size: 18px; font-weight: 700; color: ' + (cannotNext ? MUTED : EB),
-      nCourses: String(all.length - explorer.length), playing: !done, done, level: String(Math.min(step, 7)), q, status, cannotNext,
-      nextLabel: step === 7 ? L('Show my courses', 'Mostra i miei corsi') : L('Continue', 'Continua'),
+      nCourses: String(all.length - explorer.length), playing: !done, done, level: String(Math.min(step, NQ)), q, status, cannotNext,
+      nextLabel: step === NQ ? L('Show my courses', 'Mostra i miei corsi') : L('Continue', 'Continua'),
       nextStyle: 'min-height: 52px; min-width: 190px; padding: 0 32px; border-radius: 999px; ' + H + 'font-size: 16px; font-weight: 700; ' + (cannotNext ? 'background: #FFFFFF; color: #8A96A6; border: 1.5px solid #C9D3DF; cursor: not-allowed;' : 'background: ' + EB + '; color: #FFFFFF; border: 1.5px solid ' + EB + '; cursor: pointer;'),
       notFirst: step > 1,
       back: () => { if (step > 1) set({ step: step - 1 }); },
       next: () => { if (!cannotNext) set({ step: step + 1 }); },
-      restart: () => { this.idea = ''; set({ ui: S.ui, step: 1, skills: [], lvl: null, style: null, time: null, lang: null, goal: null, year: null, flipped: {}, detail: null, sent: false, copied: '' }); },
+      restart: () => { this.idea = ''; set({ ui: S.ui, step: 1, skills: [], bg: [], lvl: null, style: null, time: null, lang: null, goal: null, year: null, flipped: {}, detail: null, sent: false, copied: '' }); },
       stages, near, hasNear: near.length > 0, summary, explorer, hasExplorer: explorer.length > 0,
       dir: { n: GNAME.N, e: GNAME.E, s: GNAME.S, w: GNAME.W, name: DIRS[dirIdx][0], phrase: DIRS[dirIdx][1],
         aria: L('Compass pointing ', 'Bussola che punta a ') + DIRS[dirIdx][0],
         needle: 'transform-box: view-box; transform-origin: 20px 20px; transition: transform 0.8s ease; transform: rotate(' + dirAngle + 'deg);' },
-      hasDetail: !!detail, detail: detail || { hasWho: false, who: '', t: '', fmt: '', chip: '', skills: '', level: '', format: '', lang: '', why: '', where: '' },
+      hasDetail: !!detail, detail: detail || { who: '', t: '', fmt: '', chip: '', skills: '', level: '', style: '', format: '', lang: '', why: '', where: '', desc: '', link: '', hasLink: false, noLink: true, credits: '', pre: '', hasPre: false },
       closeDetail: () => set({ detail: null }),
       typeIdea: (e) => { this.idea = e && e.target ? e.target.value : ''; },
       sendIdea: () => { if (this.idea.trim()) set({ sent: true }); },
